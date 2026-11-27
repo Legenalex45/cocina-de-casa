@@ -33,6 +33,19 @@ function leer(tipo: string, r: any): Reg[] {
       return t && v != null ? [{ tipo, inicio: t, fin: t, valor: v }] : [];
     });
   }
+  if (tipo === "sleep") {
+    // Health Connect: sesión con session_end_time, duration_seconds y stages (2 dormido, 4 ligero, 5 profundo, 6 REM)
+    const f = fecha(r.session_end_time ?? r.end_time ?? r.endTime);
+    const dur = num(r.duration_seconds, r.duration);
+    const i = fecha(r.session_start_time ?? r.start_time ?? r.startTime) ?? (f && dur != null ? new Date(new Date(f).getTime() - dur * 1000).toISOString() : null);
+    if (!i || !f) return [];
+    let dormido = dur ?? (new Date(f).getTime() - new Date(i).getTime()) / 1000;
+    if (Array.isArray(r.stages) && r.stages.length) {
+      dormido = r.stages.filter((e: any) => ["2", "4", "5", "6"].includes(String(e.stage)))
+        .reduce((a: number, e: any) => a + (num(e.duration_seconds) ?? (new Date(e.end_time).getTime() - new Date(e.start_time).getTime()) / 1000), 0);
+    }
+    return [{ tipo, inicio: i, fin: f, valor: dormido }];
+  }
   if (!inicio || !fin) return [];
   const valor = tipo === "sleep" ? null : num(r.count, r.steps, r.bpm, r.beats_per_minute, r.beatsPerMinute, r.value);
   if (tipo !== "sleep" && valor == null) return [];
