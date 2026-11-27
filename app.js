@@ -226,7 +226,7 @@ const roW = new ResizeObserver(drawPeso);
 
 /* ---------- acceso ---------- */
 function vLogin(paso, email) {
-  if (paso === 'codigo') return `<form class="login" id="fcod"><h2>Revisa tu correo</h2><p class="note">Hemos enviado un mensaje a <b>${esc(email)}</b>. Pulsa el enlace del correo desde este móvil, o escribe aquí el código si te llega uno.</p><label>Código<input type="text" id="cod" inputmode="numeric" autocomplete="one-time-code" placeholder="123456"></label><div class="acts"><button class="btn p">Entrar</button><button class="btn" type="button" id="otro">Usar otro correo</button></div></form>`;
+  if (paso === 'codigo') return `<div class="login"><h2>Revisa tu correo</h2><p class="note">Hemos enviado un enlace a <b>${esc(email)}</b>. Ábrelo <b>en este mismo móvil y con Chrome</b> (en Gmail: mantén pulsado el enlace y elige «Abrir en Chrome»). Entrarás directamente.</p><p class="note">Si no llega en 2 minutos, mira en Spam o Promociones.</p><div class="acts"><button class="btn" type="button" id="otro">Usar otro correo</button></div></div>`;
   return `<form class="login" id="flog"><h2>Entrar</h2><p class="note">Escribe tu correo. Te llegará un enlace para entrar, sin contraseña. Solo hace falta la primera vez.</p><label>Correo<input type="text" id="em" inputmode="email" autocomplete="email" placeholder="tucorreo@gmail.com"></label><div class="acts"><button class="btn p">Enviarme el enlace</button></div></form>`;
 }
 function vNoMiembro() { return `<div class="login"><h2>Falta un paso</h2><p class="note">Has entrado como <b>${esc(S.user?.email)}</b>, pero este correo todavía no está autorizado. Pide a Alejandro que lo añada en la pestaña Casa.</p><div class="acts"><button class="btn" id="salir">Cerrar sesión</button></div></div>` }
