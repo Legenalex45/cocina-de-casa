@@ -76,3 +76,4 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .hoy{display:grid;gap:12px}.hoy .card h3{font-size:22px}
 .var{font-size:14px;margin:6px 0 0;padding:8px 10px;border-radius:10px;background:var(--bs);color:light-dark(#163d70,#cfe0f7)}
 .pend{font-size:14px;color:var(--mute)}
+[hidden]{display:none!important}
