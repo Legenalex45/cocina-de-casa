@@ -225,9 +225,8 @@ function drawPeso() {
 const roW = new ResizeObserver(drawPeso);
 
 /* ---------- acceso ---------- */
-function vLogin(paso, email) {
-  if (paso === 'codigo') return `<div class="login"><h2>Revisa tu correo</h2><p class="note">Hemos enviado un enlace a <b>${esc(email)}</b>. Ábrelo <b>en este mismo móvil y con Chrome</b> (en Gmail: mantén pulsado el enlace y elige «Abrir en Chrome»). Entrarás directamente.</p><p class="note">Si no llega en 2 minutos, mira en Spam o Promociones.</p><div class="acts"><button class="btn" type="button" id="otro">Usar otro correo</button></div></div>`;
-  return `<form class="login" id="flog"><h2>Entrar</h2><p class="note">Escribe tu correo. Te llegará un enlace para entrar, sin contraseña. Solo hace falta la primera vez.</p><label>Correo<input type="text" id="em" inputmode="email" autocomplete="email" placeholder="tucorreo@gmail.com"></label><div class="acts"><button class="btn p">Enviarme el enlace</button></div></form>`;
+function vLogin() {
+  return `<div class="login"><h2>Entrar</h2><p class="note">Entra con la cuenta de Google de tu móvil. Solo hace falta la primera vez.</p><div class="acts"><button class="btn p" id="google" type="button" style="width:100%;justify-content:center">Continuar con Google</button></div><p class="note">Solo pueden entrar las cuentas que Alejandro ha autorizado.</p></div>`;
 }
 function vNoMiembro() { return `<div class="login"><h2>Falta un paso</h2><p class="note">Has entrado como <b>${esc(S.user?.email)}</b>, pero este correo todavía no está autorizado. Pide a Alejandro que lo añada en la pestaña Casa.</p><div class="acts"><button class="btn" id="salir">Cerrar sesión</button></div></div>` }
 
@@ -238,7 +237,7 @@ function render() {
   $('#tabs').hidden = !dentro; $('#weekbar').style.display = dentro && (S.tab === 'menu' || S.tab === 'compra') ? 'flex' : 'none';
   $('#tab-salud').hidden = !S.admin;
   document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.t === S.tab ? 'page' : 'false'));
-  if (!S.user) { if (!$('#flog') && !$('#fcod')) $('#view').innerHTML = vLogin(); return }
+  if (!S.user) { $('#view').innerHTML = vLogin(); return }
   if (!S.loaded) { $('#view').innerHTML = '<p class="note">Cargando…</p>'; return }
   if (!S.miembro) { $('#view').innerHTML = vNoMiembro(); return }
   $('#view').innerHTML = { hoy: vHoy, menu: vMenu, compra: vCompra, recetas: vRecetas, casa: vCasa, salud: vSalud }[S.tab]();
@@ -262,7 +261,7 @@ $('#view').addEventListener('click', async e => {
   if (t.id === 'nr') return nuevaReceta();
   if (t.id === 'irhoy') { S.week = mon(new Date()); await Promise.all([cargar('menus'), cargar('compras')]); render() }
   if (t.id === 'salir') { await sb.auth.signOut(); location.reload() }
-  if (t.id === 'otro') { $('#view').innerHTML = vLogin() }
+  if (t.id === 'google') { const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } } }); if (error) toast('No se pudo abrir Google. Prueba otra vez.') }
 });
 $('#view').addEventListener('change', async e => {
   const c = e.target.closest('[data-ck]'); if (!c) return;
@@ -270,19 +269,6 @@ $('#view').addEventListener('change', async e => {
 });
 $('#view').addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target;
-  if (f.id === 'flog') {
-    const email = $('#em').value.trim().toLowerCase(); if (!email.includes('@')) return toast('Escribe un correo válido');
-    const btn = f.querySelector('button'); btn.disabled = true;
-    const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });
-    btn.disabled = false;
-    if (error) { toast(error.status === 429 ? 'Espera un minuto antes de pedir otro enlace' : 'No se pudo enviar. Prueba otra vez.'); return }
-    $('#view').innerHTML = vLogin('codigo', email); $('#view').dataset.email = email; return;
-  }
-  if (f.id === 'fcod') {
-    const token = $('#cod').value.trim(); if (!token) return;
-    const { error } = await sb.auth.verifyOtp({ email: $('#view').dataset.email, token, type: 'email' });
-    if (error) toast('Código no válido o caducado'); return;
-  }
   if (f.id === 'addit') { const n = $('#nit').value.trim(); if (!n) return; guardarItems([...S.compra.items.map(x => ({ ...x })), { k: 'extra|' + Date.now(), n, u: '', q: 0, sec: 'Revisar en casa', ok: false }]); return }
   if (f.id === 'addm') {
     const nombre = $('#mn').value.trim(), email = $('#me').value.trim().toLowerCase(); if (!nombre || !email.includes('@')) return toast('Escribe nombre y correo');
