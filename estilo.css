@@ -257,3 +257,20 @@ td.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-num
 @media (prefers-reduced-motion: reduce) { .panel { animation: none } #toast, .progreso .barra i { transition: none } }
 @media (min-width: 700px) { .dias { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
 @media (max-width: 380px) { .habitos, .grid { grid-template-columns: 1fr } }
+
+/* ---------- compra: despensa, cantidades y ticket ---------- */
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--linea); border-radius: 14px; margin-bottom: 14px }
+.seg button { min-height: 42px; border: 0; border-radius: 11px; background: none; font-weight: 700; font-size: 16px; color: var(--suave) }
+.seg button[aria-pressed=true] { background: var(--plato); color: var(--tinta); box-shadow: var(--sombra) }
+.item .n small { display: block; font-size: 13px; font-weight: 500; color: var(--suave); text-decoration: none }
+.item button.q { flex: none; min-height: 36px; padding: 4px 8px; border: 0; border-radius: 10px; background: none; color: var(--suave); font-size: 15px; text-decoration: underline dotted; text-underline-offset: 3px }
+.item button.q:active { background: var(--linea) }
+.item > .n { flex: 1; min-width: 0; font-weight: 500 }
+.paso { display: flex; gap: 6px; align-items: center; margin-top: 4px }
+.paso .icon { width: 44px; height: 48px; flex: none; font-size: 22px; font-weight: 700; color: var(--tinta) }
+.paso input { text-align: center; margin: 0 }
+.paso select { margin: 0; min-width: 84px }
+.enlace { background: none; border: 0; padding: 10px 0 0; color: var(--suave); font-size: 15px; text-decoration: underline; text-underline-offset: 3px }
+.aviso .enlace { padding: 0 0 0 6px; color: var(--cobalto); font-weight: 600 }
+label.btn { color: var(--sobre-color); font-size: 17px; cursor: pointer }
+pre.leido { white-space: pre-wrap; font-size: 13px; color: var(--suave); background: var(--plato); border-radius: 12px; padding: 12px; max-height: 240px; overflow: auto }

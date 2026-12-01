@@ -16,14 +16,18 @@ App web familiar (PWA) de la casa de Alejandro: menú semanal, recetas tradicion
 | `personas` | Perfil de cada miembro: `fh` (factor hidrato), `fp` (factor proteína), `evita`, `patologias`, `activo` (come en casa) |
 | `recetas` | `ingredientes` (jsonb: n, g por persona estándar, u, grupo, sec), `tradicional`, `thermomix`, `variantes` (jsonb: id de persona → nota) |
 | `menus` | `semana` (lunes, date) → `dias`: 7 × {comida, cena} con ids de receta |
-| `compras` | `semana` → `items`: {k, n, q, u, sec, ok} |
+| `compras` | `semana` → `items`: {k, n, q (a comprar), u, sec, ok, nec, casa, comp (lo que se compró)} |
+| `basicos` | Desayunos, meriendas y básicos de casa: `q` = lo que se gasta a la semana |
+| `despensa` | Lo que hay en casa (`clave` normalizada, q en g, ml o ud). Se suma al comprar (rpc `ajustar_despensa`), se resta al cocinar (rpc `consumir_pasados`, tabla `consumos`) y los básicos se van gastando por días |
+| `tiendas` | Producto → Lidl o Mercadona |
+| `productos` | Códigos de barras escaneados con su información de Open Food Facts y tamaño del paquete |
 | `pendientes` | Platos que la familia pide añadir; los completa Claude con la skill `nueva-receta` |
 | `salud` | Un registro por día de Alejandro: pasos, sueño, pulso (fuente reloj o manual), peso, cintura, hábitos |
 | `miembros` | Correos autorizados |
 
 ## Reglas de la casa (no se negocian)
 
-- **Alejandro**: enfermedad de Crohn, operado en enero de 2026 (sin válvula ileocecal). Triglicéridos altos. Quiere perder grasa: `fh` 0,8 y `fp` 1,1. Nada de fritos, poca grasa, pocos azúcares. Fibra normal salvo que digestivo diga lo contrario. No le gusta la paella.
+- **Alejandro**: no come paella ni arroz caldoso. Enfermedad de Crohn, operado en enero de 2026 (sin válvula ileocecal). Triglicéridos altos. Quiere perder grasa: `fh` 0,8 y `fp` 1,1. Nada de fritos, poca grasa, pocos azúcares. Fibra normal salvo que digestivo diga lo contrario. No le gusta la paella.
 - **Amparo** (madre): quimioterapia por cáncer de mama. Todo bien cocinado: nada crudo ni poco hecho (pescado, carne, huevos con yema cuajada), fruta y verdura bien lavadas. Lo que diga su equipo de oncología manda sobre todo lo demás.
 - **José Antonio** (padre): triglicéridos y tensión altos. Poca sal: cuidado con jamón, embutido, aceitunas, bacalao mal desalado, caldos de pastilla y salsa de soja.
 - **Lorena** (hermana): sin indicaciones por ahora.
@@ -34,8 +38,12 @@ App web familiar (PWA) de la casa de Alejandro: menú semanal, recetas tradicion
 
 ## Menú semanal
 
-Cuotas por semana: legumbre 3 (comidas), pescado 3–4 (sobre todo cenas, al menos 2 azules), carne 2–4, arroz o pasta 1–2, como mucho 1 plato `ocasional`. Sin repetir plato en la semana, sin repetir categoría dos días seguidos en la misma comida y evitando lo de la semana anterior.
+Cuotas por semana: legumbre 2 (comidas), pescado 3–4 (sobre todo cenas, al menos 2 azules), carne 2–4, arroz o pasta 1–2, como mucho 2 platos `ocasional`. Sin repetir plato en la semana, sin repetir categoría dos días seguidos en la misma comida y evitando lo de la semana anterior.
 
 ## Estilo
 
 Todo en español de España, claro y cercano, pensado para leerse en el móvil. Nada de jerga.
+
+## Recetas
+
+La fuente es `datos/recetas.json` (31 platos de casa, dic 2026). Se cargan en Supabase descargando el JSON con `pg_net` desde raw.githubusercontent.com. Los platos que la familia hace fritos o rebozados se mantienen, con la versión de Alejandro (plancha o air fryer) en `variantes`.

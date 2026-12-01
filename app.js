@@ -7,14 +7,14 @@ const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', '
 const CATS = { legumbre: 'Legumbre', pescado: 'Pescado', carne: 'Carne', huevo: 'Huevo', verdura: 'Verdura', 'arroz-pasta': 'Arroz o pasta', sopa: 'Sopa' };
 const SECS = ['Frutería', 'Carnicería', 'Pescadería', 'Charcutería', 'Lácteos y huevos', 'Panadería', 'Desayuno y merienda', 'Despensa', 'Congelados', 'Revisar en casa'];
 const HAB = [['dulces', 'Sin dulces ni refrescos'], ['pesc', 'Pescado o legumbre'], ['verd', 'Verdura en comida y cena'], ['picar', 'Sin picar, cena ligera'], ['cama', 'A la cama a su hora'], ['mov', 'Movimiento (pasos o fuerza)']];
-const QUOTA = { legumbre: [3, 3], pescado: [3, 4], carne: [2, 4], 'arroz-pasta': [1, 2], huevo: [0, 2], sopa: [0, 2], verdura: [0, 3] };
+const QUOTA = { legumbre: [2, 2], pescado: [3, 4], carne: [2, 4], 'arroz-pasta': [1, 2], huevo: [0, 2], sopa: [0, 2], verdura: [0, 3] };
 
 function mon(d) { d = new Date(d.getFullYear(), d.getMonth(), d.getDate()); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d }
 function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') }
 function addD(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x }
 const fmtD = d => d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
 const hoyD = new Date();
-const S = { user: null, admin: false, miembro: false, personas: [], recetas: [], pendientes: [], menu: null, compra: null, salud: [], basicos: [], tiendas: {}, vt: 'todo', tab: 'hoy', week: mon(addD(hoyD, hoyD.getDay() === 6 || hoyD.getDay() === 0 ? 2 : 0)), loaded: false };
+const S = { user: null, admin: false, miembro: false, personas: [], recetas: [], pendientes: [], menu: null, compra: null, salud: [], basicos: [], tiendas: {}, despensa: {}, consumos: [], vt: 'todo', vista: 'lista', tab: 'hoy', week: mon(addD(hoyD, hoyD.getDay() === 6 || hoyD.getDay() === 0 ? 2 : 0)), loaded: false };
 const wid = () => ymd(S.week);
 
 function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2600) }
@@ -44,11 +44,13 @@ async function cargar(tabla) {
   if (tabla === 'menus') { const { data } = await sb.from('menus').select('*').eq('semana', wid()).maybeSingle(); S.menu = data }
   if (tabla === 'compras') { const { data } = await sb.from('compras').select('*').eq('semana', wid()).maybeSingle(); S.compra = data }
   if (tabla === 'basicos') { const { data } = await sb.from('basicos').select('*').order('n'); S.basicos = data || [] }
+  if (tabla === 'despensa') { const { data } = await sb.from('despensa').select('*'); S.despensa = Object.fromEntries((data || []).map(x => [x.clave, x])) }
+  if (tabla === 'consumos') { const { data } = await sb.from('consumos').select('*').gte('fecha', ymd(addD(new Date(), -7))); S.consumos = data || [] }
   if (tabla === 'tiendas') { const { data } = await sb.from('tiendas').select('*'); S.tiendas = Object.fromEntries((data || []).map(x => [x.clave, x.tienda])) }
   if (tabla === 'salud' && S.admin) { const { data } = await sb.from('salud').select('*').order('fecha', { ascending: false }).limit(120); S.salud = data || [] }
 }
 async function cargarTodo() {
-  await Promise.all(['personas', 'recetas', 'pendientes', 'menus', 'compras', 'salud', 'basicos', 'tiendas'].map(cargar));
+  await Promise.all(['personas', 'recetas', 'pendientes', 'menus', 'compras', 'salud', 'basicos', 'tiendas', 'despensa', 'consumos'].map(cargar));
   S.loaded = true; render();
 }
 async function cambiarSemana(n) { S.week = addD(S.week, n); S.menu = null; S.compra = null; render(); await Promise.all([cargar('menus'), cargar('compras')]); render() }
@@ -59,7 +61,7 @@ function generar(prevIds) {
   for (let d = 0; d < 7; d++) {
     const day = {};
     for (const m of ['comida', 'cena']) {
-      let c = S.recetas.filter(r => (r.momento || []).includes(m) && !used.has(r.id) && !(r.ocasional && ocas >= 1) && (cnt[r.categoria] || 0) < (QUOTA[r.categoria]?.[1] ?? 2));
+      let c = S.recetas.filter(r => (r.momento || []).includes(m) && !used.has(r.id) && !(r.ocasional && ocas >= 2) && (cnt[r.categoria] || 0) < (QUOTA[r.categoria]?.[1] ?? 2));
       if (!c.length) c = S.recetas.filter(r => (r.momento || []).includes(m));
       if (!c.length) { day[m] = null; continue }
       const yest = d ? R(dias[d - 1][m]) : null, other = m === 'cena' ? R(day.comida) : null;
@@ -80,36 +82,69 @@ async function nuevoMenu() {
   if (await guardar(sb.from('menus').upsert({ semana: wid(), dias, actualizado: new Date().toISOString() }), 'Menú nuevo listo')) { await cargar('menus'); render() }
 }
 function txtMenu() { return 'Menú semana del ' + fmtD(S.week) + '\n\n' + S.menu.dias.map((d, i) => `*${DIAS[i]}*\nComida: ${R(d.comida)?.nombre || '-'}\nCena: ${R(d.cena)?.nombre || '-'}`).join('\n\n') }
-/* ---------- compra ---------- */
+/* ---------- compra y despensa ---------- */
 const clave = n => String(n || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
 const tiendaDe = x => S.tiendas[clave(x.n)] || '';
 const MOMB = { desayuno: 'Desayuno', merienda: 'Merienda', casa: 'Casa (limpieza, despensa…)' };
-function itemBasico(b) { return { k: 'b|' + clave(b.n), n: b.n, u: b.u || 'ud', q: +b.q || 0, sec: b.momento === 'casa' ? (b.sec || 'Despensa') : 'Desayuno y merienda', ok: false } }
-function calcCompra() {
-  const map = new Map(), PP = activos();
-  for (const d of S.menu.dias) for (const m of ['comida', 'cena']) {
-    const r = R(d[m]); if (!r) continue;
-    for (const g of r.ingredientes || []) {
-      const k = g.n.toLowerCase() + '|' + (g.u || '');
-      const cur = map.get(k) || { k, n: g.n, u: g.u || '', sec: g.sec || 'Despensa', q: 0, ok: false };
-      if (+g.g > 0 && g.u !== 'cda' && g.u !== 'diente') cur.q += PP.reduce((s, p) => s + (+g.g) * factor(p, g.grupo), 0); else cur.sec = 'Revisar en casa';
-      map.set(k, cur);
-    }
+function base(q, u) { q = +q || 0; u = (u || '').toLowerCase(); if (u === 'kg') return [q * 1000, 'g']; if (u === 'l') return [q * 1000, 'ml']; if (u === 'cl') return [q * 10, 'ml']; return [q, u || 'ud'] }
+function parsePack(t) {
+  const s = String(t || '').toLowerCase().replace(',', '.');
+  let m = s.match(/(\d+)\s*[x×]\s*(\d+(?:\.\d+)?)\s*(kg|g|l|cl|ml)\b/); if (m) { const [q, u] = base(+m[2], m[3]); return [q * +m[1], u] }
+  m = s.match(/(\d+(?:\.\d+)?)\s*(kg|g|l|cl|ml)\b/); if (m) return base(+m[1], m[2]);
+  return null;
+}
+const consumoSem = k => S.basicos.filter(b => b.activo && clave(b.n) === k).reduce((s, b) => s + base(b.q, b.u)[0], 0);
+function enCasa(n) {
+  const k = clave(n), d = S.despensa[k]; if (!d) return null;
+  const dias = (Date.now() - new Date(d.actualizado)) / 864e5;
+  return { q: Math.max(0, +d.q - consumoSem(k) * dias / 7), u: d.u };
+}
+const noCome = (p, r) => !!evita(p, r);
+function sumarReceta(map, r) {
+  const PP = activos().filter(p => !noCome(p, r));
+  for (const g of r.ingredientes || []) {
+    const revisar = !(+g.g > 0) || g.u === 'cda' || g.u === 'diente' || !g.u;
+    const k = clave(g.n) + '|' + (revisar ? '-' : g.u);
+    const cur = map.get(k) || { k, n: g.n, u: revisar ? '' : g.u, sec: revisar ? 'Revisar en casa' : (g.sec || 'Despensa'), q: 0, revisar };
+    if (!revisar) cur.q += PP.reduce((s, p) => s + (+g.g) * factor(p, g.grupo), 0);
+    map.set(k, cur);
   }
-  for (const b of S.basicos.filter(b => b.activo)) { const x = itemBasico(b); map.set(x.k, x) }
-  return ordenar([...map.values()]);
+}
+function comidaHecha(fecha, m) { const c = S.consumos.find(x => x.fecha === fecha && x.momento === m); return !c || c.hecho }
+// menus: semana actual y la que se mira; calcula lo que falta comprar teniendo en cuenta lo que hay en casa
+function calcCompra(menus) {
+  const hoy = ymd(new Date()), ini = wid(), need = new Map(), antes = new Map();
+  for (const mn of menus) (mn.dias || []).forEach((d, i) => {
+    const f = ymd(addD(new Date(mn.semana + 'T12:00'), i)); if (f < hoy) return;
+    for (const m of ['comida', 'cena']) {
+      const r = R(d[m]); if (!r) continue;
+      if (f === hoy && !comidaHecha(f, m)) continue;
+      if (f >= ini && f <= ymd(addD(S.week, 6))) sumarReceta(need, r); else if (f < ini) sumarReceta(antes, r);
+    }
+  });
+  const out = [];
+  for (const x of need.values()) {
+    const c = enCasa(x.n);
+    if (x.revisar) { if (!c || c.q <= 0) out.push({ k: x.k, n: x.n, u: '', q: 0, sec: 'Revisar en casa', ok: false }); continue }
+    const casa = c && c.u === x.u ? Math.max(0, c.q - (antes.get(x.k)?.q || 0)) : 0;
+    const q = x.q - casa;
+    if (q > Math.max(1, x.q * 0.05)) out.push({ k: x.k, n: x.n, u: x.u, q, nec: x.q, casa, sec: x.sec, ok: false });
+  }
+  const dias = Math.max(1, (addD(S.week, 7) - new Date()) / 864e5);
+  for (const b of S.basicos.filter(b => b.activo)) {
+    const [cq, cu] = base(b.q, b.u), c = enCasa(b.n), casa = c ? c.q : 0, falta = cq * dias / 7 - casa;
+    if (falta <= 0.05 * cq) continue;
+    const q = cu === 'g' || cu === 'ml' ? Math.ceil(falta / 100) * 100 : Math.ceil(falta);
+    out.push({ k: 'b|' + clave(b.n), n: b.n, u: cu, q, casa, sec: b.momento === 'casa' ? (b.sec || 'Despensa') : 'Desayuno y merienda', ok: false });
+  }
+  return ordenar(out);
 }
 const ordenar = a => a.sort((a, b) => SECS.indexOf(a.sec) - SECS.indexOf(b.sec) || a.n.localeCompare(b.n, 'es'));
 async function genCompra() {
   if (!S.menu) return toast('Primero crea el menú');
-  if (await guardar(sb.from('compras').upsert({ semana: wid(), items: calcCompra(), actualizado: new Date().toISOString() }), 'Lista hecha')) { await cargar('compras'); render() }
-}
-// mete en la lista de esta semana los cambios de desayunos y meriendas sin tocar lo ya marcado
-async function sincBasicos() {
-  if (!S.compra) return;
-  const viejos = new Map(S.compra.items.filter(x => x.k.startsWith('b|')).map(x => [x.k, x]));
-  const nuevos = S.basicos.filter(b => b.activo).map(b => { const x = itemBasico(b), v = viejos.get(x.k); return v ? { ...x, ok: v.ok } : x });
-  await guardarItems(ordenar([...S.compra.items.filter(x => !x.k.startsWith('b|')).map(x => ({ ...x })), ...nuevos]));
+  const { data } = await sb.from('menus').select('semana,dias').gte('semana', ymd(mon(new Date()))).lte('semana', wid());
+  await cargar('despensa');
+  if (await guardar(sb.from('compras').upsert({ semana: wid(), items: calcCompra(data || []), actualizado: new Date().toISOString() }), 'Lista hecha con lo que falta')) { await cargar('compras'); render() }
 }
 function visibles(items) { return items.filter(x => S.vt === 'todo' || tiendaDe(x) === S.vt) }
 function txtCompra() {
@@ -124,6 +159,18 @@ function txtCompra() {
   return out;
 }
 function waLink(txt) { return 'https://wa.me/?text=' + encodeURIComponent(txt) }
+async function despensaMas(n, u, delta) { const { error } = await sb.rpc('ajustar_despensa', { p_n: n, p_u: u || 'ud', p_delta: delta }); if (error) console.error(error) }
+async function despensaFijar(n, u, q) { const { error } = await sb.rpc('ajustar_despensa', { p_n: n, p_u: u || 'ud', p_delta: 0, p_fijar: q }); if (error) { console.error(error); toast('No se pudo guardar'); return false } return true }
+// marca o desmarca un producto como comprado y lo suma (o resta) a lo que hay en casa
+async function comprar(i, ok, cant) {
+  const items = S.compra.items.map(x => ({ ...x })), x = items[i];
+  const antes = x.ok ? (x.comp ?? (x.q || 1)) : 0;
+  if (cant != null) x.comp = cant;
+  x.ok = ok;
+  const ahora = x.ok ? (x.comp ?? (x.q || 1)) : 0;
+  await guardarItems(items);
+  if (ahora !== antes) { await despensaMas(x.n, x.q ? x.u : 'ud', ahora - antes); cargar('despensa') }
+}
 const ICON = {
   cambiar: '<svg class="i" viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>',
   wa: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3zm0 16.3a7.3 7.3 0 0 1-3.7-1l-.3-.2-2.7.7.7-2.6-.2-.3A7.3 7.3 0 1 1 12 19.3zm4-5.4c-.2-.1-1.3-.6-1.5-.7s-.3-.1-.5.1l-.7.9c-.1.1-.3.2-.5.1a6 6 0 0 1-3-2.6c-.2-.4.2-.4.6-1.2.1-.1 0-.3 0-.4l-.7-1.6c-.2-.4-.4-.4-.5-.4h-.4a.8.8 0 0 0-.6.3 2.4 2.4 0 0 0-.8 1.8 4.3 4.3 0 0 0 .9 2.2 9.5 9.5 0 0 0 3.7 3.2c1.4.6 1.9.6 2.6.5a2.2 2.2 0 0 0 1.5-1c.2-.5.2-.9.1-1z"/></svg>',
@@ -132,6 +179,7 @@ const ICON = {
   mas: '<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
   copiar: '<svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
   scan: '<svg class="i" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 8v8M11 8v8M14 8v8M17 8v8"/></svg>',
+  ticket: '<svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/></svg>',
   cerrar: '<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'
 };
 function plato(dentro, size) {
@@ -157,10 +205,11 @@ function vHoy() {
   if (!S.menu) return cab + `<div class="vacio"><h3>Aún no hay menú esta semana</h3><p>Créalo en la pestaña Semana.</p></div>`;
   const d = S.menu.dias[i] || {};
   const tarjeta = (m, id) => {
-    const r = R(id), cls = m === 'Cena' ? ' cena' : '';
+    const mm = m === 'Cena' ? 'cena' : 'comida', r = R(id), cls = m === 'Cena' ? ' cena' : '';
     if (!r) return `<section class="comida-hoy${cls}"><p class="momento">${m}</p><h3>Sin plato</h3></section>`;
     return `<section class="comida-hoy${cls}"><p class="momento">${m}${r.tiempo ? ' · ' + esc(r.tiempo) + ' min' : ''}</p><h3>${esc(r.nombre)}</h3>${avisos(r, true)}
-    <div class="acts"><button class="btn p" data-r="${esc(r.id)}" data-modo="trad">${ICON.libro}Receta</button><button class="btn v" data-r="${esc(r.id)}" data-modo="tm">${ICON.olla}Thermomix</button></div></section>`;
+    <div class="acts"><button class="btn p" data-r="${esc(r.id)}" data-modo="trad">${ICON.libro}Receta</button><button class="btn v" data-r="${esc(r.id)}" data-modo="tm">${ICON.olla}Thermomix</button></div>
+    ${comidaHecha(ymd(new Date()), mm) ? `<button class="enlace" data-hecho="${mm}|0">Hoy no lo vamos a hacer</button>` : `<p class="aviso">No se descuenta de la despensa. <button class="enlace" data-hecho="${mm}|1">Sí lo hacemos</button></p>`}</section>`;
   };
   return cab + tarjeta('Comida', d.comida) + tarjeta('Cena', d.cena);
 }
@@ -191,24 +240,26 @@ function elegir(i, m) {
   };
 }
 
-/* ---------- compra ---------- */
+/* ---------- compra: pantalla ---------- */
 function vCompra() {
-  if (!S.compra || !(S.compra.items || []).length) return `<div class="vacio"><h3>No hay lista todavía</h3><p>${S.menu ? 'La calculo con el menú de la semana, la ración de cada persona y los desayunos y meriendas.' : 'Primero hay que crear el menú de la semana.'}</p>${S.menu ? '<div class="acts"><button class="btn p" id="gc">Hacer la lista</button></div>' : ''}</div><div class="acts" style="justify-content:center;margin-top:14px"><button class="btn" id="bas">Desayunos y meriendas</button></div>`;
+  const seg = `<div class="seg" role="tablist"><button data-vista="lista" aria-pressed="${S.vista !== 'casa'}">Lista</button><button data-vista="casa" aria-pressed="${S.vista === 'casa'}">En casa</button></div>`;
+  if (S.vista === 'casa') return seg + vDespensa();
+  if (!S.compra || !(S.compra.items || []).length) return seg + `<div class="vacio"><h3>No hay lista todavía</h3><p>${S.menu ? 'La calculo con el menú, la ración de cada uno y los desayunos y meriendas, quitando lo que ya hay en casa.' : 'Primero hay que crear el menú de la semana.'}</p>${S.menu ? '<div class="acts"><button class="btn p" id="gc">Hacer la lista</button></div>' : ''}</div><div class="acts" style="justify-content:center;margin-top:14px"><button class="btn" id="bas">Desayunos y meriendas</button></div>`;
   const it = S.compra.items.map((x, i) => ({ ...x, i })), hechos = it.filter(x => x.ok), falta = it.filter(x => !x.ok), vis = visibles(falta);
-  const fila = x => { const t = tiendaDe(x); return `<div class="item${x.ok ? ' ok' : ''}"><label><input type="checkbox" data-ck="${x.i}"${x.ok ? ' checked' : ''}><span class="n">${esc(x.n)}</span><span class="q">${esc(fmtQ(x.q, x.u))}</span></label><button class="ti${t ? ' t-' + t : ''}" data-ti="${x.i}" aria-label="Tienda de ${esc(x.n)}: ${t || 'sin elegir'}. Toca para cambiar">${t || 'Tienda'}</button></div>` };
+  const fila = x => { const t = tiendaDe(x), cant = x.ok && x.comp != null ? x.comp : x.q; return `<div class="item${x.ok ? ' ok' : ''}"><label><input type="checkbox" data-ck="${x.i}"${x.ok ? ' checked' : ''}><span class="n">${esc(x.n)}${x.casa > 0 ? `<small>hay ${esc(fmtQ(x.casa, x.u))} en casa</small>` : ''}</span></label><button class="q" data-cq="${x.i}" aria-label="Cantidad de ${esc(x.n)}: ${esc(fmtQ(cant, x.u) || 'sin cantidad')}. Toca para cambiar">${esc(fmtQ(cant, x.u) || '¿cuánto?')}</button><button class="ti${t ? ' t-' + t : ''}" data-ti="${x.i}" aria-label="Tienda de ${esc(x.n)}: ${t || 'sin elegir'}. Toca para cambiar">${t || 'Tienda'}</button></div>` };
   let sec = '', h = '';
   vis.forEach(x => { if (x.sec !== sec) { if (sec) h += '</div>'; sec = x.sec; h += `<div class="sec"><span>${esc(sec)}</span></div><div class="lista">` } h += fila(x) });
   if (sec) h += '</div>';
   if (!vis.length && falta.length) h = `<p class="note" style="padding:10px 2px">No queda nada pendiente para ${S.vt ? esc(S.vt) : 'sin tienda'}.</p>`;
   const n = t => falta.filter(x => tiendaDe(x) === t).length;
   const pct = Math.round(hechos.length / it.length * 100);
-  return `<div class="progreso"><strong>${falta.length ? `Faltan ${falta.length} de ${it.length}` : '¡Compra completa!'}</strong><p class="note">Para ${activos().length} personas · cantidades en crudo</p><div class="barra"><i style="width:${pct}%"></i></div></div>
-  <div class="acts"><button class="btn p" id="esc">${ICON.scan}Escanear</button><a class="btn v" target="_blank" rel="noopener" href="${waLink(txtCompra())}">${ICON.wa}WhatsApp</a></div>
+  return seg + `<div class="progreso"><strong>${falta.length ? `Faltan ${falta.length} de ${it.length}` : '¡Compra completa!'}</strong><p class="note">Solo lo que falta en casa · ${activos().length} personas</p><div class="barra"><i style="width:${pct}%"></i></div></div>
+  <div class="acts"><button class="btn p" id="esc">${ICON.scan}Escanear</button><button class="btn" id="tic">${ICON.ticket}Ticket</button><a class="btn v icon" style="width:48px" target="_blank" rel="noopener" href="${waLink(txtCompra())}" aria-label="Enviar por WhatsApp">${ICON.wa}</a></div>
   <div class="filtros"><button data-vt="todo" aria-pressed="${S.vt === 'todo'}">Todo · ${falta.length}</button><button data-vt="Lidl" aria-pressed="${S.vt === 'Lidl'}">Lidl · ${n('Lidl')}</button><button data-vt="Mercadona" aria-pressed="${S.vt === 'Mercadona'}">Mercadona · ${n('Mercadona')}</button><button data-vt="" aria-pressed="${S.vt === ''}">Sin tienda · ${n('')}</button></div>
   ${h}
   <form class="anadir" id="addit"><input type="text" id="nit" placeholder="Añadir algo más"><button class="btn p" aria-label="Añadir">${ICON.mas}</button></form>
   ${hechos.length ? `<details class="hechos"><summary>Ya en el carro (${hechos.length})</summary><div class="lista">${hechos.map(fila).join('')}</div></details>` : ''}
-  <div class="acts" style="margin-top:18px"><button class="btn s" id="bas">Desayunos y meriendas</button><button class="btn s" id="cp">Copiar lista</button><button class="btn s" id="gc">Recalcular desde el menú</button></div>`;
+  <div class="acts" style="margin-top:18px"><button class="btn s" id="bas">Desayunos y meriendas</button><button class="btn s" id="cp">Copiar lista</button><button class="btn s" id="gc">Recalcular</button></div>`;
 }
 async function guardarItems(items) { if (await guardar(sb.from('compras').update({ items, actualizado: new Date().toISOString() }).eq('semana', wid()))) { S.compra = { ...S.compra, items }; render() } }
 async function cambiarTienda(i) {
@@ -218,22 +269,49 @@ async function cambiarTienda(i) {
   const ok = await guardar(sig ? sb.from('tiendas').upsert({ clave: k, tienda: sig }) : sb.from('tiendas').delete().eq('clave', k));
   if (!ok) { if (ant) S.tiendas[k] = ant; else delete S.tiendas[k]; render() }
 }
+const UNI = ['g', 'kg', 'ml', 'l', 'ud', 'paquete', 'bote', 'barra'];
+function selUnidad(id, u) { return `<select id="${id}">${UNI.map(x => `<option${x === u ? ' selected' : ''}>${x}</option>`).join('')}</select>` }
+function verMas(q, u) { if (u === 'g' && q >= 1000) return [q / 1000, 'kg']; if (u === 'ml' && q >= 1000) return [q / 1000, 'l']; return [Math.round(q * 10) / 10, u || 'ud'] }
+// ¿cuánto se ha comprado de verdad?
+function cantidad(i) {
+  const x = S.compra.items[i], [q, u] = verMas(x.comp ?? (x.q || 1), x.q ? x.u : 'ud');
+  openS(`<h2>${esc(x.n)}</h2><p class="sub" style="margin-top:6px">¿Cuánto habéis comprado? Se suma a lo que hay en casa.${x.nec ? ` Para el menú hacen falta ${esc(fmtQ(x.nec, x.u))}.` : ''}</p>
+  <div class="grid"><label>Cantidad<input type="number" step="any" min="0" inputmode="decimal" id="cq" value="${esc(q)}"></label><label>Unidad${selUnidad('cu', u)}</label></div>
+  <div class="acts" style="margin-top:16px"><button class="btn p" id="cok">Comprado</button><button class="btn" data-close>Cancelar</button></div>`);
+  $('#cq').select();
+  $('#cok').onclick = async () => { const [b, bu] = base($('#cq').value, $('#cu').value); closeS(); const it = S.compra.items.map(y => ({ ...y })); if (x.q && bu !== x.u) { it[i].u = bu; it[i].q = b; await guardarItems(it) } await comprar(i, true, b); toast('✓ ' + x.n) };
+}
+
+/* lo que hay en casa */
+function vDespensa() {
+  const l = Object.entries(S.despensa).map(([k, d]) => ({ k, ...d, est: enCasa(d.n), sem: consumoSem(k) })).filter(d => d.est.q > 0.01).sort((a, b) => a.n.localeCompare(b.n, 'es'));
+  return `<p class="note" style="margin-bottom:12px">Se suma al comprar y se resta solo cuando se cocina cada plato del menú. Los desayunos y meriendas se van gastando según lo que se toma a la semana.</p>
+  ${l.length ? `<div class="lista">${l.map(d => `<div class="item"><span class="n">${esc(d.n)}${d.sem ? `<small>se gastan unos ${esc(fmtQ(d.sem, d.u))} a la semana</small>` : ''}</span><button class="q" data-dq="${esc(d.k)}" aria-label="Hay ${esc(fmtQ(d.est.q, d.u))} de ${esc(d.n)}. Toca para cambiar">${esc(fmtQ(d.est.q, d.u))}</button><button class="ti" data-d0="${esc(d.k)}">Se acabó</button></div>`).join('')}</div>` : '<div class="vacio"><h3>Aún no hay nada apuntado</h3><p>Se llena sola al marcar la compra. También puedes apuntar lo que ya tenéis.</p></div>'}
+  <form id="fd" class="bloque" style="margin-top:16px"><h3>Apuntar lo que hay</h3><input type="text" id="dn" placeholder="Ej.: arroz" style="margin-top:8px" list="dl"><datalist id="dl">${[...new Set(S.recetas.flatMap(r => (r.ingredientes || []).map(g => g.n)).concat(S.basicos.map(b => b.n)))].sort((a, b) => a.localeCompare(b, 'es')).map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+  <div class="grid"><label>Cantidad<input type="number" step="any" min="0" inputmode="decimal" id="dq" value="1"></label><label>Unidad${selUnidad('du', 'kg')}</label></div><button class="btn p ancho" style="margin-top:12px">Guardar</button></form>`;
+}
+function editarDespensa(k) {
+  const d = S.despensa[k]; if (!d) return; const [q, u] = verMas(enCasa(d.n).q, d.u);
+  openS(`<h2>${esc(d.n)}</h2><p class="sub" style="margin-top:6px">¿Cuánto queda en casa?</p><div class="grid"><label>Cantidad<input type="number" step="any" min="0" inputmode="decimal" id="eq" value="${esc(q)}"></label><label>Unidad${selUnidad('eu', u)}</label></div><div class="acts" style="margin-top:16px"><button class="btn p" id="eok">Guardar</button><button class="btn" data-close>Cancelar</button></div>`);
+  $('#eq').select();
+  $('#eok').onclick = async () => { const [b, bu] = base($('#eq').value, $('#eu').value); closeS(); if (await despensaFijar(d.n, bu, b)) { await cargar('despensa'); render(); toast('Guardado') } };
+}
 
 /* desayunos, meriendas y básicos de casa */
 function basicos() {
   const draw = () => {
     $('#lb').innerHTML = ['desayuno', 'merienda', 'casa'].map(m => {
       const l = S.basicos.filter(b => b.momento === m); if (!l.length) return '';
-      return `<div class="sec"><span>${MOMB[m]}</span></div><div class="lista">${l.map(b => `<div class="bas${b.activo ? '' : ' off'}"><label class="check"><input type="checkbox" data-ba="${b.id}"${b.activo ? ' checked' : ''}><span>${esc(b.n)}</span></label><input type="number" step="any" min="0" inputmode="decimal" data-bq="${b.id}" value="${esc(+b.q)}" aria-label="Cantidad a la semana de ${esc(b.n)}"><span class="u">${esc(b.u)}</span><button class="icon" data-bd="${b.id}" aria-label="Quitar ${esc(b.n)}">${ICON.cerrar}</button></div>`).join('')}</div>`;
-    }).join('') || '<p class="note" style="padding:10px 0">Todavía no hay nada. Añade lo que se compra cada semana.</p>';
+      return `<div class="sec"><span>${MOMB[m]}</span></div><div class="lista">${l.map(b => `<div class="bas${b.activo ? '' : ' off'}"><label class="check"><input type="checkbox" data-ba="${b.id}"${b.activo ? ' checked' : ''}><span>${esc(b.n)}</span></label><input type="number" step="any" min="0" inputmode="decimal" data-bq="${b.id}" value="${esc(+b.q)}" aria-label="Cuánto se gasta a la semana de ${esc(b.n)}"><span class="u">${esc(b.u)}</span><button class="icon" data-bd="${b.id}" aria-label="Quitar ${esc(b.n)}">${ICON.cerrar}</button></div>`).join('')}</div>`;
+    }).join('') || '<p class="note" style="padding:10px 0">Todavía no hay nada. Añade lo que se toma en casa.</p>';
   };
-  openS(`<h2>Desayunos y meriendas</h2><p class="sub" style="margin-top:6px">Lo que se compra cada semana aunque no salga en el menú. La cantidad es para toda la casa y para toda la semana.</p>
+  openS(`<h2>Desayunos y meriendas</h2><p class="sub" style="margin-top:6px">Pon cuánto se gasta en casa a la semana. Solo sale en la lista cuando no queda bastante: si comprasteis mucho en oferta, no vuelve a salir hasta que se vaya acabando.</p>
   <div id="lb"></div>
-  <form id="fb" class="bloque" style="margin-top:16px"><h3>Añadir</h3><input type="text" id="bn" placeholder="Ej.: yogures naturales" style="margin-top:8px">
-  <div class="grid"><label>Cantidad<input type="number" step="any" min="0" id="bq" value="1"></label><label>Unidad<select id="bu"><option>ud</option><option>paquete</option><option>l</option><option>kg</option><option>g</option><option>barra</option><option>bote</option><option>docena</option></select></label></div>
+  <form id="fb" class="bloque" style="margin-top:16px"><h3>Añadir</h3><input type="text" id="bn" placeholder="Ej.: galletas María" style="margin-top:8px">
+  <div class="grid"><label>Se gasta a la semana<input type="number" step="any" min="0" id="bq" value="1"></label><label>Unidad<select id="bu"><option>ud</option><option>paquete</option><option>l</option><option>kg</option><option>g</option><option>barra</option><option>bote</option><option>docena</option></select></label></div>
   <div class="filtros" id="bm" style="margin-top:10px"><button type="button" data-m="desayuno" aria-pressed="true">Desayuno</button><button type="button" data-m="merienda" aria-pressed="false">Merienda</button><button type="button" data-m="casa" aria-pressed="false">Casa</button></div>
   <button class="btn p ancho">Añadir</button></form>
-  ${S.compra ? '<div class="acts" style="margin-top:14px"><button class="btn v ancho" id="bsync">Pasar los cambios a la lista de esta semana</button></div>' : ''}`);
+  ${S.compra ? '<div class="acts" style="margin-top:14px"><button class="btn v ancho" id="bsync">Rehacer la lista de esta semana</button></div>' : ''}`);
   draw();
   let mom = 'desayuno';
   $('#bm').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; mom = b.dataset.m; $('#bm').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)) };
@@ -250,7 +328,7 @@ function basicos() {
   box.onclick = async e => {
     const d = e.target.closest('[data-bd]');
     if (d) { if (!d.dataset.c) { d.dataset.c = 1; d.classList.add('rojo'); toast('Pulsa otra vez para quitarlo'); return } if (await guardar(sb.from('basicos').delete().eq('id', d.dataset.bd))) { await cargar('basicos'); draw() } }
-    if (e.target.closest('#bsync')) { await sincBasicos(); closeS(); toast('Lista actualizada') }
+    if (e.target.closest('#bsync')) { closeS(); await genCompra() }
   };
 }
 
@@ -265,7 +343,7 @@ async function crearDetector() {
 }
 function pararCam() { leyendo = false; if (cam) { cam.getTracks().forEach(t => t.stop()); cam = null } }
 async function escaner() {
-  openS(`<h2>Escanear producto</h2><p class="sub" style="margin-top:6px">Apunta al código de barras. Se marca en la lista y ves lo que lleva.</p>
+  openS(`<h2>Escanear producto</h2><p class="sub" style="margin-top:6px">Apunta al código de barras. Verás lo que lleva y, si es de la lista, lo pasas al carro.</p>
   <div class="visor"><video id="vid" playsinline muted></video><i></i></div>
   <form id="fean" class="anadir"><input type="text" id="ean" inputmode="numeric" placeholder="O escribe el número del código"><button class="btn p">Buscar</button></form>
   <div id="res"></div>`);
@@ -290,38 +368,86 @@ async function producto(ean) {
     try {
       const j = await (await fetch(`https://world.openfoodfacts.org/api/v2/product/${ean}.json?fields=product_name,product_name_es,brands,quantity,nutriments,nutriscore_grade,image_front_small_url`)).json();
       if (j.status === 1) {
-        const o = j.product, n = o.nutriments || {};
-        p = { ...(p || {}), ean, nombre: o.product_name_es || o.product_name || p?.nombre || '', marca: (o.brands || '').split(',')[0].trim(), cantidad: o.quantity || '', kcal: n['energy-kcal_100g'] ?? null, proteinas: n.proteins_100g ?? null, hidratos: n.carbohydrates_100g ?? null, azucares: n.sugars_100g ?? null, grasas: n.fat_100g ?? null, saturadas: n['saturated-fat_100g'] ?? null, fibra: n.fiber_100g ?? null, sal: n.salt_100g ?? null, nutriscore: (o.nutriscore_grade || '').length === 1 ? o.nutriscore_grade.toUpperCase() : null, imagen: o.image_front_small_url || null };
+        const o = j.product, n = o.nutriments || {}, pk = parsePack(o.quantity);
+        p = { ...(p || {}), ean, nombre: o.product_name_es || o.product_name || p?.nombre || '', marca: (o.brands || '').split(',')[0].trim(), cantidad: o.quantity || '', kcal: n['energy-kcal_100g'] ?? null, proteinas: n.proteins_100g ?? null, hidratos: n.carbohydrates_100g ?? null, azucares: n.sugars_100g ?? null, grasas: n.fat_100g ?? null, saturadas: n['saturated-fat_100g'] ?? null, fibra: n.fiber_100g ?? null, sal: n.salt_100g ?? null, nutriscore: (o.nutriscore_grade || '').length === 1 ? o.nutriscore_grade.toUpperCase() : null, imagen: o.image_front_small_url || null, pack_q: p?.pack_q ?? pk?.[0] ?? null, pack_u: p?.pack_u ?? pk?.[1] ?? null };
       }
     } catch (_) { }
   }
   if (!$('#res')) return;
+  if (p) sb.from('productos').upsert({ ...p, ean, actualizado: new Date().toISOString() }).then(() => { });
   const pend = (S.compra?.items || []).map((x, i) => ({ ...x, i })).filter(x => !x.ok);
-  // si ya sabemos qué producto de la lista es, se marca solo
   const auto = p?.clave && pend.find(x => clave(x.n) === p.clave);
-  if (auto) { await marcar(auto.i, ean, p); return }
   const palabras = clave(p?.nombre || '').split(' ').filter(w => w.length > 3);
   const puntos = x => palabras.filter(w => clave(x.n).includes(w) || w.includes(clave(x.n).split(' ')[0])).length;
-  const sug = pend.map(x => [puntos(x), x]).sort((a, b) => b[0] - a[0] || a[1].n.localeCompare(b[1].n, 'es')).map(z => z[1]);
-  $('#res').innerHTML = (p ? fichaNutri(p) : `<div class="aviso">Este código (${esc(ean)}) no está en Open Food Facts. Puedes marcarlo igualmente.</div>`) +
-    (pend.length ? `<div class="sec"><span>¿Qué es de la lista?</span></div><input type="search" id="bus" placeholder="Buscar en la lista"><div class="lista" id="sug" style="margin-top:8px"></div>` : '<p class="note" style="margin-top:12px">No queda nada pendiente en la lista.</p>') +
+  const sug = auto ? [auto] : pend.map(x => [puntos(x), x]).sort((a, b) => b[0] - a[0] || a[1].n.localeCompare(b[1].n, 'es')).map(z => z[1]);
+  $('#res').innerHTML = (p ? fichaNutri(p) : `<div class="aviso">Este código (${esc(ean)}) no está en Open Food Facts. Puedes pasarlo al carro igualmente.</div>`) +
+    (pend.length ? `<div class="sec"><span>${auto ? 'Es esto de la lista' : '¿Qué es de la lista?'}</span></div>${auto ? '' : '<input type="search" id="bus" placeholder="Buscar en la lista">'}<div class="lista" id="sug" style="margin-top:8px"></div>` : '<p class="note" style="margin-top:12px">No queda nada pendiente en la lista.</p>') +
     `<div class="acts" style="margin-top:14px"><button class="btn" id="otro">${ICON.scan}Escanear otro</button></div>`;
   const pinta = () => { const q = clave($('#bus')?.value); $('#sug').innerHTML = sug.filter(x => !q || clave(x.n).includes(q)).slice(0, 8).map(x => `<button class="fila-r" data-mk="${x.i}"><span class="n">${esc(x.n)}</span><span class="q">${esc(fmtQ(x.q, x.u))}</span></button>`).join('') || '<p class="note" style="padding:12px 0">Nada con ese nombre.</p>' };
-  if (pend.length) { pinta(); $('#bus').oninput = pinta; $('#sug').onclick = e => { const b = e.target.closest('[data-mk]'); if (b) marcar(+b.dataset.mk, ean, p) } }
+  if (pend.length) { pinta(); if ($('#bus')) $('#bus').oninput = pinta; $('#sug').onclick = e => { const b = e.target.closest('[data-mk]'); if (b) cuantos(+b.dataset.mk, ean, p) } }
   $('#otro').onclick = escaner;
-  if (p) sb.from('productos').upsert({ ...p, ean, actualizado: new Date().toISOString() }).then(() => { });
 }
-async function marcar(i, ean, p) {
-  const items = S.compra.items.map(x => ({ ...x })), x = items[i]; x.ok = true; if (ean) x.ean = ean;
-  await sb.from('productos').upsert({ ...(p || {}), ean, clave: clave(x.n), tienda: tiendaDe(x) || null, actualizado: new Date().toISOString() });
-  await guardarItems(items);
-  toast('✓ ' + x.n + ' al carro');
-  if ($('#res')) escaner();
+// cuántos paquetes se han comprado
+function cuantos(i, ean, p) {
+  const x = S.compra.items[i];
+  const [pq, pu] = verMas(p?.pack_q || x.q || 1, p?.pack_u || x.u || 'ud');
+  $('#res').innerHTML = `<div class="ficha"><div><h3>${esc(x.n)}</h3><p class="note">${p?.nombre ? esc(p.nombre) : 'Producto escaneado'}</p></div></div>
+  <div class="grid" style="margin-top:12px"><label>Paquetes<span class="paso"><button type="button" class="icon" id="men" aria-label="Uno menos">−</button><input type="number" min="1" step="1" id="np" value="1" inputmode="numeric"><button type="button" class="icon" id="mas" aria-label="Uno más">+</button></span></label><label>Cada paquete<span class="paso"><input type="number" step="any" min="0" id="pq" value="${esc(pq)}" inputmode="decimal">${selUnidad('pu', pu)}</span></label></div>
+  <p class="note" id="tot" style="margin-top:8px"></p>
+  <div class="acts" style="margin-top:12px"><button class="btn p" id="pok">Al carro</button><button class="btn" id="otro2">${ICON.scan}Escanear otro</button></div>`;
+  const tot = () => { const [b, bu] = base($('#pq').value, $('#pu').value); const t = b * (+$('#np').value || 1); $('#tot').textContent = 'En total: ' + fmtQ(t, bu); return [t, bu, b] };
+  tot(); ['np', 'pq', 'pu'].forEach(id => $('#' + id).oninput = $('#' + id).onchange = tot);
+  $('#men').onclick = () => { $('#np').value = Math.max(1, (+$('#np').value || 1) - 1); tot() };
+  $('#mas').onclick = () => { $('#np').value = (+$('#np').value || 1) + 1; tot() };
+  $('#otro2').onclick = escaner;
+  $('#pok').onclick = async () => {
+    const [t, bu, b] = tot();
+    if (ean) await sb.from('productos').upsert({ ...(p || {}), ean, clave: clave(x.n), tienda: tiendaDe(x) || null, pack_q: b, pack_u: bu, actualizado: new Date().toISOString() });
+    if (x.q && bu !== x.u) { const it = S.compra.items.map(y => ({ ...y })); it[i].u = bu; it[i].q = t; await guardarItems(it) }
+    await comprar(i, true, t); toast('✓ ' + x.n + ' al carro'); if ($('#res')) escaner();
+  };
 }
 function fichaNutri(p) {
   const fila = (n, v, u = 'g', fuerte) => `<tr${fuerte ? ' class="f"' : ''}><th>${n}</th><td>${N(v)} ${u}</td></tr>`;
   return `<div class="ficha">${p.imagen ? `<img src="${esc(p.imagen)}" alt="" loading="lazy">` : ''}<div><h3>${esc(p.nombre || 'Producto sin nombre')}</h3><p class="note">${esc([p.marca, p.cantidad].filter(Boolean).join(' · '))}</p>${p.nutriscore ? `<span class="ns ns-${esc(p.nutriscore)}">Nutri-Score ${esc(p.nutriscore)}</span>` : ''}</div></div>
   <table class="nutri"><caption>Por 100 g</caption>${fila('Energía', p.kcal, 'kcal', 1)}${fila('Proteínas', p.proteinas, 'g', 1)}${fila('Hidratos', p.hidratos, 'g', 1)}${fila('· de ellos azúcares', p.azucares)}${fila('Grasas', p.grasas, 'g', 1)}${fila('· saturadas', p.saturadas)}${fila('Fibra', p.fibra)}${fila('Sal', p.sal)}</table>`;
+}
+
+/* ticket de la compra: foto → texto → productos de la lista */
+let tess = null;
+function cargarTesseract() { return tess || (tess = new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'; s.onload = () => ok(window.Tesseract); s.onerror = ko; document.head.appendChild(s) })) }
+function ticket() {
+  openS(`<h2>Leer el ticket</h2><p class="sub" style="margin-top:6px">Haz una foto al ticket entero, recto y con buena luz. Busco en él lo que hay en la lista y lo pasas al carro de una vez.</p>
+  <label class="btn p ancho" style="margin-top:4px">${ICON.ticket}Hacer foto o elegir imagen<input type="file" id="tf" accept="image/*" capture="environment" hidden></label>
+  <div id="tres" style="margin-top:14px"></div>`);
+  $('#tf').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return; const out = $('#tres');
+    out.innerHTML = '<p class="note" id="tp">Preparando el lector… (la primera vez tarda un poco)</p>';
+    try {
+      const T = await cargarTesseract();
+      const { data } = await T.recognize(f, 'spa', { logger: m => { const p = $('#tp'); if (p && m.status === 'recognizing text') p.textContent = 'Leyendo el ticket… ' + Math.round(m.progress * 100) + '%' } });
+      emparejarTicket(data.text || '');
+    } catch (err) { console.error(err); out.innerHTML = '<p class="aviso">No he podido leer la foto. Prueba con otra más cerca y con más luz.</p>' }
+  };
+}
+function emparejarTicket(texto) {
+  const lineas = texto.split('\n').map(l => clave(l).replace(/[^a-z0-9 ,.]/g, ' ').replace(/\s+/g, ' ').trim()).filter(l => l.length > 3);
+  const pend = S.compra.items.map((x, i) => ({ ...x, i })).filter(x => !x.ok);
+  const pal = n => clave(n).split(' ').filter(w => w.length > 2 && !['con', 'del', 'para', 'sin', 'los', 'las'].includes(w));
+  const encaja = (x, l) => { const ws = pal(x.n); if (!ws.length) return 0; const ts = l.split(' '); return ws.filter(w => ts.some(t => t.length > 2 && (t.startsWith(w.slice(0, 4)) || w.startsWith(t.slice(0, 4))))).length / ws.length };
+  const hall = pend.map(x => { let best = 0, lin = ''; for (const l of lineas) { const s = encaja(x, l); if (s > best) { best = s; lin = l } } return { x, best, lin } }).filter(h => h.best >= 0.5).sort((a, b) => b.best - a.best);
+  $('#tres').innerHTML = hall.length ? `<div class="sec"><span>He encontrado ${hall.length} de la lista</span></div><div class="lista">${hall.map(h => `<label class="item"><input type="checkbox" data-tk="${h.x.i}" checked><span class="n">${esc(h.x.n)}<small>${esc(h.lin.toUpperCase())}</small></span></label>`).join('')}</div>
+    <p class="note" style="margin-top:8px">Desmarca lo que no sea. Se pasa al carro con la cantidad de la lista; luego puedes tocar la cantidad para cambiarla.</p>
+    <div class="acts" style="margin-top:12px"><button class="btn p" id="tok">Pasar al carro</button></div>
+    <details class="hechos"><summary>Texto leído</summary><pre class="leido">${esc(lineas.join('\n'))}</pre></details>`
+    : `<p class="aviso">No he reconocido nada de la lista en el ticket. Prueba con otra foto más nítida o marca los productos a mano.</p><details class="hechos"><summary>Texto leído</summary><pre class="leido">${esc(lineas.join('\n'))}</pre></details>`;
+  const b = $('#tok'); if (b) b.onclick = async () => {
+    const sel = [...document.querySelectorAll('[data-tk]:checked')].map(c => +c.dataset.tk);
+    const items = S.compra.items.map(x => ({ ...x })); sel.forEach(i => items[i].ok = true);
+    await guardarItems(items);
+    for (const i of sel) { const x = items[i]; await despensaMas(x.n, x.q ? x.u : 'ud', x.q || 1) }
+    cargar('despensa'); closeS(); toast(sel.length + ' productos al carro');
+  };
 }
 
 /* ---------- recetas ---------- */
@@ -465,6 +591,12 @@ $('#view').addEventListener('click', async e => {
   if (t.dataset && t.dataset.vt !== undefined) { S.vt = t.dataset.vt; render(); return }
   if (t.dataset && t.dataset.ti !== undefined) return cambiarTienda(+t.dataset.ti);
   if (t.id === 'esc') return escaner();
+  if (t.id === 'tic') return ticket();
+  if (t.dataset && t.dataset.vista) { S.vista = t.dataset.vista; render(); return }
+  if (t.dataset && t.dataset.cq !== undefined) return cantidad(+t.dataset.cq);
+  if (t.dataset && t.dataset.dq !== undefined) return editarDespensa(t.dataset.dq);
+  if (t.dataset && t.dataset.d0 !== undefined) { const d = S.despensa[t.dataset.d0]; if (d && await despensaFijar(d.n, d.u, 0)) { await cargar('despensa'); render(); toast(d.n + ': se acabó') } return }
+  if (t.dataset && t.dataset.hecho !== undefined) { const [m, v] = t.dataset.hecho.split('|'), fecha = ymd(new Date()); const ok = v === '1' ? await guardar(sb.from('consumos').delete().eq('fecha', fecha).eq('momento', m)) : await guardar(sb.from('consumos').upsert({ fecha, momento: m, receta: (S.menu?.dias[(new Date().getDay() + 6) % 7] || {})[m] || null, hecho: false })); if (ok) { await cargar('consumos'); render() } return }
   if (t.id === 'bas') return basicos();
   if (t.id === 'gen') { if (S.menu && !t.dataset.c) { t.dataset.c = 1; t.textContent = 'Pulsa otra vez: cambia toda la semana'; return } return nuevoMenu() }
   if (t.id === 'gc') { if (S.compra && S.compra.items?.some(x => x.ok) && !t.dataset.c) { t.dataset.c = 1; t.textContent = 'Pulsa otra vez: se borran las marcas'; return } return genCompra() }
@@ -479,11 +611,12 @@ $('#view').addEventListener('input', e => {
 });
 $('#view').addEventListener('change', async e => {
   const c = e.target.closest('[data-ck]'); if (!c) return;
-  const items = S.compra.items.map(x => ({ ...x })); items[+c.dataset.ck].ok = c.checked; guardarItems(items);
+  comprar(+c.dataset.ck, c.checked);
 });
 $('#view').addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target;
   if (f.id === 'addit') { const n = $('#nit').value.trim(); if (!n) return; guardarItems([...S.compra.items.map(x => ({ ...x })), { k: 'extra|' + Date.now(), n, u: '', q: 0, sec: 'Revisar en casa', ok: false }]); return }
+  if (f.id === 'fd') { const n = $('#dn').value.trim(); if (!n) return toast('Escribe qué hay'); const [b, bu] = base($('#dq').value, $('#du').value); if (await despensaFijar(n, bu, b)) { await cargar('despensa'); render(); toast('Apuntado') } return }
   if (f.id === 'addm') {
     const nombre = $('#mn').value.trim(), email = $('#me').value.trim().toLowerCase(); if (!nombre || !email.includes('@')) return toast('Escribe nombre y correo');
     if (await guardar(sb.from('miembros').insert({ nombre, email, rol: 'familia' }), 'Añadido')) render(); return;
@@ -515,11 +648,13 @@ async function entrar(session) {
   S.miembro = !!yo; S.miembroNombre = yo?.nombre;
   if (!S.miembro) { S.loaded = true; render(); return }
   await cargarTodo();
+  sb.rpc('consumir_pasados').then(({ data }) => { if (data > 0) cargar('despensa') });
   sb.channel('casa')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'compras' }, async () => { await cargar('compras'); if (S.tab === 'compra') render() })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'menus' }, async () => { await cargar('menus'); if (S.tab === 'menu' || S.tab === 'hoy') render() })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'recetas' }, async () => { await cargar('recetas'); render() })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'tiendas' }, async () => { await cargar('tiendas'); if (S.tab === 'compra') render() })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'despensa' }, async () => { await cargar('despensa'); if (S.tab === 'compra' && S.vista === 'casa') render() })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'basicos' }, async () => { await cargar('basicos') })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'personas' }, async () => { await cargar('personas'); if (S.tab !== 'casa') render() })
     .subscribe();
