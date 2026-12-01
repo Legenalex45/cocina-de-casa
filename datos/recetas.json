@@ -1,19 +1,2382 @@
 [
-{"id":"lentejas-con-verduras","nombre":"Lentejas con verduras","categoria":"legumbre","momento":["comida"],"tiempo":50,"ocasional":false,"salud":"Sin chorizo ni morcilla. Si dan gases, pasa una parte por el pasapurés.","ingredientes":[{"n":"Lentejas pardinas","g":70,"u":"g","grupo":"hidrato","sec":"Despensa"},{"n":"Patata","g":60,"u":"g","grupo":"hidrato","sec":"Frutería"},{"n":"Zanahoria","g":40,"u":"g","grupo":"verdura","sec":"Frutería"},{"n":"Cebolla","g":30,"u":"g","grupo":"verdura","sec":"Frutería"},{"n":"Pimiento verde","g":30,"u":"g","grupo":"verdura","sec":"Frutería"},{"n":"Tomate","g":40,"u":"g","grupo":"verdura","sec":"Frutería"},{"n":"Ajo","g":0.5,"u":"diente","grupo":"otro","sec":"Frutería"},{"n":"Aceite de oliva virgen extra","g":0.5,"u":"cda","grupo":"grasa","sec":"Despensa"},{"n":"Laurel, pimentón y sal","g":0,"u":"","grupo":"otro","sec":"Despensa"}],"tradicional":["Pica la cebolla, el pimiento, el ajo y el tomate.","Sofríelos 8 minutos a fuego medio con el aceite.","Añade las lentejas lavadas, la zanahoria y la patata en trozos, el laurel y el pimentón. Cubre con agua (unos tres dedos por encima).","Cuece 35–40 minutos a fuego suave hasta que estén tiernas. Sala al final."],"thermomix":["Pon cebolla, pimiento, ajo y tomate en el vaso: 5 s / vel 5.","Añade el aceite y sofríe 8 min / 120 °C / vel 1.","Añade lentejas, zanahoria, patata, laurel, pimentón y agua hasta 1,5 l: 40 min / 100 °C / giro a la izquierda / vel cuchara.","Rectifica de sal y deja reposar 5 minutos."],"variantes":{"jose-antonio":"Poca sal: sala al final y con medida."}},
-{"id":"garbanzos-con-espinacas","nombre":"Garbanzos con espinacas","categoria":"legumbre","momento":["comida"],"tiempo":25,"ocasional":false,"salud":"Aguanta muy bien en tupper.","ingredientes":[{"n":"Garbanzos cocidos","g":120,"u":"g","grupo":"hidrato","sec":"Despensa"},{"n":"Espinacas","g":80,"u":"g","grupo":"verdura","sec":"Frutería"},{"n":"Tomate","g":40,"u":"g","grupo":"verdura","sec":"Frutería"},{"n":"Ajo","g":1,"u":"diente","grupo":"otro","sec":"Frutería"},{"n":"Aceite de oliva virgen extra","g":0.5,"u":"cda","grupo":"grasa","sec":"Despensa"},{"n":"Comino, pimentón y sal","g":0,"u":"","grupo":"otro","sec":"Despensa"}],"tradicional":["Lava los garbanzos de bote.","Dora el ajo laminado en el aceite, añade el tomate rallado y sofríe 5 minutos.","Añade las espinacas y deja que se reduzcan.","Echa los garbanzos, el pimentón, el comino y un poco de agua. Cuece 10 minutos a fuego suave."],"thermomix":["Ajo laminado y aceite: 3 min / 120 °C / vel 1.","Añade el tomate rallado: 5 min / 120 °C / vel 1.","Añade espinacas, garbanzos, especias y 100 ml de agua: 12 min / 100 °C / giro a la izquierda / vel cuchara."],"variantes":{"jose-antonio":"Lava bien los garbanzos de bote: llevan sal."}},
-{"id":"potaje-de-vigilia","nombre":"Potaje de vigilia","categoria":"legumbre","momento":["comida"],"tiempo":40,"ocasional":false,"salud":"Legumbre y pescado en un solo plato.","ingredientes":[{"n":"Garbanzos cocidos","g":100,"u":"g","grupo":"hidrato","sec":"Despensa"},{"n":"Bacalao desalado","g":70,"u":"g","grupo":"proteina","sec":"Pescadería"},{"n":"Espinacas","g":60,"u":"g","grupo":"verdura","sec":"Frutería"},{"n":"Patata","g":50,"u":"g","grupo":"hidrato","sec":"Frutería"},{"n":"Cebolla","g":30,"u":"g","grupo":"verdura","sec":"Frutería"},{"n":"Tomate","g":30,"u":"g","grupo":"verdura","sec":"Frutería"},{"n":"Huevos","g":0.5,"u":"ud","grupo":"proteina","sec":"Lácteos y huevos"},{"n":"Ajo","g":0.5,"u":"diente","grupo":"otro","sec":"Frutería"},{"n":"Aceite de oliva virgen extra","g":0.5,"u":"cda","grupo":"grasa","sec":"Despensa"},{"n":"Laurel, pimentón y sal","g":0,"u":"","grupo":"otro","sec":"Despensa"}],"tradicional":["Sofríe cebolla, ajo y tomate picados 8 minutos con el aceite.","Añade la patata en trozos, los garbanzos, el laurel, el pimentón y agua hasta cubrir. Cuece 15 minutos.","Añade las espinacas y el bacalao en trozos y cuece 8 minutos más.","Sirve con el huevo cocido picado por encima."],"thermomix":["Cebolla, ajo y tomate: 5 s / vel 5. Añade el aceite: 8 min / 120 °C / vel 1.","Añade patata, garbanzos, laurel, pimentón y agua hasta 1 l: 15 min / 100 °C / giro a la izquierda / vel cuchara.","Por el bocal, añade espinacas y bacalao: 8 min / 100 °C / giro a la izquierda / vel cuchara.","Los huevos, cocidos aparte o en el Varoma 15 minutos."],"variantes":{"amparo":"Huevo bien cocido (10 minutos) y bacalao bien hecho.","jose-antonio":"Bacalao bien desalado y sin añadir sal."}},
-{"id":"pollo-arroz-verdura","nombre":"Pollo a la plancha con arroz y verdura salteada","categoria":"carne","momento":["comida"],"tiempo":30,"ocasional":false,"salud":"","ingredientes":[{"n":"Pechuga de pollo","g":150,"u":"g","grupo":"proteina","sec":"Carnicería"},{"n":"Arroz","g":70,"u":"g","grupo":"hidrato","sec":"Despensa"},{"n":"Calabacín","g":80,"u":"g","grupo":"verdura","sec":"Frutería"},{"n":"Pimiento rojo","g":40,"u":"g","grupo":"verdura","sec":"Frutería"},{"n":"Cebolla","g":30,"u":"g","grupo":"verdura","sec":"Frutería"},{"n":"Aceite de oliva virgen extra","g":1,"u":"cda","grupo":"grasa","sec":"Despensa"},{"n":"Sal y pimienta","g":0,"u":"","grupo":"otro","sec":"Despensa"}],"tradicional":["Cuece el arroz en agua con sal 18 minutos y escúrrelo.","Saltea la verdura en tiras 8 minutos con media cucharada de aceite.","Haz el pollo a la plancha, 4 minutos por cada lado."],"thermomix":["Pon 1 l de agua con sal en el vaso y el arroz en el cestillo.","Coloca el pollo y la verdura en el Varoma: 22 min / Varoma / vel 4.","Aliña la verdura y el pollo con el aceite en crudo. Si quieres el pollo dorado, márcalo 1 minuto en la sartén."],"variantes":{"amparo":"Pollo bien hecho por dentro, sin partes rosadas."}},
-{"id":"lomo-al-ajillo","nombre":"Lomo al ajillo con trigueros y patata cocida","categoria":"carne","momento":["comida"],"tiempo":30,"ocasional":false,"salud":"Patata cocida, nunca frita.","ingredientes":[{"n":"Lomo de cerdo","g":140,"u":"g","grupo":"proteina","sec":"Carnicería"},{"n":"Espárragos trigueros","g":80,"u":"g","grupo":"verdura","sec":"Frutería"},{"n":"Patata","g":120,"u":"g","grupo":"hidrato","sec":"Frutería"},{"n":"Ajo","g":1,"u":"diente","grupo":"otro","sec":"Frutería"},{"n":"Aceite de oliva virgen extra","g":1,"u":"cda","grupo":"grasa","sec":"Despensa"},{"n":"Perejil y sal","g":0,"u":"","grupo":"otro","sec":"Despensa"}],"tradicional":["Cuece la patata en trozos 20 minutos.","Haz los trigueros a la plancha 6 minutos. Usa sobre todo las puntas, que son más tiernas.","Dora el ajo laminado en el aceite y añade los filetes de lomo, 2–3 minutos por lado. Termina con perejil."],"thermomix":["Pon 800 ml de agua en el vaso y la patata en el cestillo.","Coloca los trigueros en el Varoma: 25 min / Varoma / vel 1.","El lomo, mejor en sartén: ajo laminado y filetes 2–3 minutos por lado."],"variantes":{"amparo":"Lomo bien hecho por dentro."}},
-{"id":"pasta-tomate-atun","nombre":"Pasta con tomate, atún y verdura","categoria":"arroz-pasta","momento":["comida"],"tiempo":25,"ocasional":false,"salud":"Un puño de pasta en seco por persona.","ingredientes":[{"n":"Macarrones","g":75,"u":"g","grupo":"hidrato","sec":"Despensa"},{"n":"Tomate triturado","g":100,"u":"g","grupo":"verdura","sec":"Despensa"},{"n":"Atún al natural","g":60,"u":"g","grupo":"proteina","sec":"Despensa"},{"n":"Calabacín","g":60,"u":"g","grupo":"verdura","sec":"Frutería"},{"n":"Cebolla","g":30,"u":"g","grupo":"verdura","sec":"Frutería"},{"n":"Aceite de oliva virgen extra","g":0.5,"u":"cda","grupo":"grasa","sec":"Despensa"},{"n":"Orégano y sal","g":0,"u":"","grupo":"otro","sec":"Despensa"}],"tradicional":["Cuece la pasta el tiempo del paquete.","Sofríe la cebolla y el calabacín picados 7 minutos con el aceite.","Añade el tomate y cuece 10 minutos. Al final, el atún escurrido y el orégano.","Mezcla con la pasta."],"thermomix":["Cebolla y calabacín: 5 s / vel 5. Añade el aceite: 7 min / 120 °C / vel 1.","Añade el tomate: 10 min / 100 °C / vel 1.","Añade 700 ml de agua y la pasta: tiempo del paquete + 1 min / 100 °C / giro a la izquierda / vel cuchara.","Añade el atún y mezcla con la espátula."],"variantes":{"jose-antonio":"Atún al natural bajo en sal, si lo hay."}},
-{"id":"arroz-tres-delicias","nombre":"Arroz tres delicias con mucha verdura","categoria":"arroz-pasta","momento":["comida"],"tiempo":30,"ocasional":false,"salud":"Más verdura que arroz y poco aceite.","ingredientes":[{"n":"Arroz","g":70,"u":"g","grupo":"hidrato","sec":"Despensa"},{"n":"Huevos","g":1,"u":"ud","grupo":"proteina","sec":"Lácteos y huevos"},{"n":"Jamón cocido","g":30,"u":"g","grupo":"proteina","sec":"Charcutería"},{"n":"Guisantes","g":40,"u":"g","grupo":"verdura","sec":"Congelados"},{"n":"Zanahoria","g":40,"u":"g","grupo":"verdura","sec":"Frutería"},{"n":"Aceite de oliva virgen extra","g":1,"u":"cda","grupo":"grasa","sec":"Despensa"},{"n":"Salsa de soja y sal","g":0,"u":"","grupo":"otro","sec":"Despensa"}],"tradicional":["Cuece el arroz y déjalo enfriar.","Haz una tortilla fina con los huevos y córtala en tiras.","Saltea la zanahoria picada y los guisantes 5 minutos.","Añade el jamón, el arroz y la tortilla, y saltea 2 minutos con un chorrito de soja."],"thermomix":["Pon 1 l de agua con sal en el vaso y el arroz en el cestillo.","Coloca zanahoria y guisantes en el Varoma: 20 min / Varoma / vel 4.","Haz la tortilla fina en sartén y mezcla todo en la sartén 2 minutos con el jamón y la soja."],"variantes":{"amparo":"Tortilla bien cuajada. Arroz recién hecho, no de días.","jose-antonio":"Soja baja en sal o sin soja."}},
-{"id":"arroz-a-la-cubana","nombre":"Arroz a la cubana ligero","categoria":"arroz-pasta","momento":["comida"],"tiempo":25,"ocasional":true,"salud":"Huevo a la plancha en vez de frito, y sin plátano frito.","ingredientes":[{"n":"Arroz","g":70,"u":"g","grupo":"hidrato","sec":"Despensa"},{"n":"Tomate triturado","g":80,"u":"g","grupo":"verdura","sec":"Despensa"},{"n":"Huevos","g":1,"u":"ud","grupo":"proteina","sec":"Lácteos y huevos"},{"n":"Aceite de oliva virgen extra","g":0.5,"u":"cda","grupo":"grasa","sec":"Despensa"},{"n":"Sal","g":0,"u":"","grupo":"otro","sec":"Despensa"}],"tradicional":["Cuece el arroz 18 minutos.","Haz una salsa de tomate casera: tomate triturado 15 minutos a fuego suave con unas gotas de aceite.","Sirve el arroz con la salsa y un huevo a la plancha."],"thermomix":["Pon 1 l de agua con sal en el vaso y el arroz en el cestillo: 20 min / Varoma / vel 4.","Vacía el vaso. Tomate triturado con unas gotas de aceite: 15 min / Varoma / vel 1.","El huevo, a la plancha en sartén."],"variantes":{"amparo":"Huevo con la yema bien cuajada."}},
-{"id":"salchichas-al-vino","nombre":"Salchichas al vino","categoria":"carne","momento":["comida"],"tiempo":30,"ocasional":true,"salud":"Procesado y graso: como mucho cada dos semanas.","ingredientes":[{"n":"Salchichas frescas","g":120,"u":"g","grupo":"proteina","sec":"Carnicería"},{"n":"Vino blanco","g":30,"u":"ml","grupo":"otro","sec":"Despensa"},{"n":"Cebolla","g":40,"u":"g","grupo":"verdura","sec":"Frutería"},{"n":"Pimiento verde","g":40,"u":"g","grupo":"verdura","sec":"Frutería"},{"n":"Patata","g":100,"u":"g","grupo":"hidrato","sec":"Frutería"},{"n":"Aceite de oliva virgen extra","g":0.5,"u":"cda","grupo":"grasa","sec":"Despensa"},{"n":"Sal","g":0,"u":"","grupo":"otro","sec":"Despensa"}],"tradicional":["Pincha las salchichas y dóralas sin aceite. Retira la grasa que suelten.","Pocha la cebolla y el pimiento con el aceite, vuelve a poner las salchichas y añade el vino. Cuece 10 minutos.","Acompaña con patata cocida."],"thermomix":["Cebolla y pimiento: 4 s / vel 4. Añade el aceite: 8 min / 120 °C / vel 1.","Añade las salchichas doradas en sartén y el vino: 10 min / 100 °C / giro a la izquierda / vel cuchara.","La patata, cocida aparte o en el Varoma."],"variantes":{"amparo":"Salchichas bien hechas por dentro.","jose-antonio":"Mejor que tome otro plato: las salchichas llevan mucha sal y grasa."}},
-{"id":"sopa-de-picadillo","nombre":"Sopa de picadillo","categoria":"sopa","momento":["cena"],"tiempo":20,"ocasional":false,"salud":"Desgrasa el caldo en frío quitando la capa blanca.","ingredientes":[{"n":"Caldo de pollo","g":300,"u":"ml","grupo":"otro","sec":"Despensa"},{"n":"Fideos","g":25,"u":"g","grupo":"hidrato","sec":"Despensa"},{"n":"Huevos","g":0.5,"u":"ud","grupo":"proteina","sec":"Lácteos y huevos"},{"n":"Jamón serrano en taquitos","g":15,"u":"g","grupo":"proteina","sec":"Charcutería"},{"n":"Hierbabuena","g":0,"u":"","grupo":"otro","sec":"Frutería"}],"tradicional":["Cuece los huevos 10 minutos y pícalos.","Lleva el caldo a ebullición y cuece los fideos 4 minutos.","Sirve con el huevo, el jamón y una hoja de hierbabuena."],"thermomix":["Pon el caldo en el vaso y los huevos en el Varoma: 15 min / Varoma / vel 1.","Añade los fideos: tiempo del paquete / 100 °C / giro a la izquierda / vel cuchara.","Sirve con el huevo picado, el jamón y la hierbabuena."],"variantes":{"amparo":"Huevo bien cocido.","jose-antonio":"Caldo casero sin sal (no de brik ni de pastilla) y sin jamón."}},
-{"id":"sardinas-con-pisto","nombre":"Sardinas a la plancha con pisto","categoria":"pescado","momento":["cena"],"tiempo":40,"ocasional":false,"salud":"Pescado azul: lo que más ayuda con los triglicéridos.","ingredientes":[{"n":"Sardinas","g":150,"u":"g","grupo":"proteina","sec":"Pescadería"},{"n":"Calabacín","g":80,"u":"g","grupo":"verdura","sec":"Frutería"},{"n":"Pimiento rojo","g":40,"u":"g","grupo":"verdura","sec":"Frutería"},{"n":"Pimiento verde","g":30,"u":"g","grupo":"verdura","sec":"Frutería"},{"n":"Cebolla","g":40,"u":"g","grupo":"verdura","sec":"Frutería"},{"n":"Tomate triturado","g":60,"u":"g","grupo":"verdura","sec":"Despensa"},{"n":"Pan","g":30,"u":"g","grupo":"hidrato","sec":"Panadería"},{"n":"Aceite de oliva virgen extra","g":1,"u":"cda","grupo":"grasa","sec":"Despensa"},{"n":"Sal","g":0,"u":"","grupo":"otro","sec":"Despensa"}],"tradicional":["Pisto: pocha la cebolla y los pimientos 10 minutos, añade el calabacín 10 minutos y el tomate 15 minutos más.","Limpia las sardinas y hazlas a la plancha 2–3 minutos por lado.","Sirve con el pisto y una rebanada de pan."],"thermomix":["Verduras en trozos: 4 s / vel 4.","Añade el aceite: 15 min / 120 °C / giro a la izquierda / vel cuchara.","Añade el tomate: 15 min / 100 °C / giro a la izquierda / vel cuchara, sin cubilete y con el cestillo encima.","Las sardinas, a la plancha en sartén."],"variantes":{"amparo":"Sardinas bien hechas, sin partes crudas junto a la espina."}},
-{"id":"caballa-al-horno","nombre":"Caballa al horno con calabacín y patata","categoria":"pescado","momento":["cena","comida"],"tiempo":35,"ocasional":false,"salud":"Pescado azul.","ingredientes":[{"n":"Caballa","g":160,"u":"g","grupo":"proteina","sec":"Pescadería"},{"n":"Calabacín","g":100,"u":"g","grupo":"verdura","sec":"Frutería"},{"n":"Cebolla","g":40,"u":"g","grupo":"verdura","sec":"Frutería"},{"n":"Patata","g":80,"u":"g","grupo":"hidrato","sec":"Frutería"},{"n":"Limón","g":0.25,"u":"ud","grupo":"otro","sec":"Frutería"},{"n":"Aceite de oliva virgen extra","g":1,"u":"cda","grupo":"grasa","sec":"Despensa"},{"n":"Sal","g":0,"u":"","grupo":"otro","sec":"Despensa"}],"tradicional":["Horno a 200 °C. Hornea la patata en rodajas finas y la cebolla 20 minutos.","Añade el calabacín y la caballa abierta con limón y aceite. Hornea 12–15 minutos más."],"thermomix":["Pon 700 ml de agua en el vaso.","Patata y calabacín en la bandeja inferior del Varoma; la caballa, en papel, en la bandeja de arriba: 20 min / Varoma / vel 1.","Aliña con aceite en crudo y limón."],"variantes":{"amparo":"Caballa bien hecha, que se separe sola de la espina."}},
-{"id":"salmon-con-pure","nombre":"Salmón o boquerones a la plancha con puré de verduras","categoria":"pescado","momento":["cena","comida"],"tiempo":30,"ocasional":false,"salud":"Pescado azul. El puré, sin nata ni quesitos.","ingredientes":[{"n":"Salmón o boquerones","g":140,"u":"g","grupo":"proteina","sec":"Pescadería"},{"n":"Calabacín","g":120,"u":"g","grupo":"verdura","sec":"Frutería"},{"n":"Zanahoria","g":50,"u":"g","grupo":"verdura","sec":"Frutería"},{"n":"Puerro","g":40,"u":"g","grupo":"verdura","sec":"Frutería"},{"n":"Patata","g":60,"u":"g","grupo":"hidrato","sec":"Frutería"},{"n":"Aceite de oliva virgen extra","g":1,"u":"cda","grupo":"grasa","sec":"Despensa"},{"n":"Sal","g":0,"u":"","grupo":"otro","sec":"Despensa"}],"tradicional":["Cuece las verduras y la patata en trozos con poca agua 20 minutos y tritúralas con un chorrito de aceite.","Haz el pescado a la plancha: el salmón 3–4 minutos por lado, los boquerones 1–2."],"thermomix":["Verduras y patata en trozos con 300 ml de agua: 20 min / 100 °C / vel 1.","Tritura 1 min / vel 5-10 progresivo y añade el aceite.","El pescado, a la plancha en sartén o en el Varoma 12–15 minutos."],"variantes":{"amparo":"Salmón hecho del todo, nada de punto rosado por dentro."}},
-{"id":"pure-con-tortilla","nombre":"Puré de verduras con tortilla francesa","categoria":"huevo","momento":["cena"],"tiempo":30,"ocasional":false,"salud":"Cena ligera y fácil de digerir.","ingredientes":[{"n":"Calabacín","g":120,"u":"g","grupo":"verdura","sec":"Frutería"},{"n":"Zanahoria","g":50,"u":"g","grupo":"verdura","sec":"Frutería"},{"n":"Puerro","g":40,"u":"g","grupo":"verdura","sec":"Frutería"},{"n":"Patata","g":50,"u":"g","grupo":"hidrato","sec":"Frutería"},{"n":"Huevos","g":2,"u":"ud","grupo":"proteina","sec":"Lácteos y huevos"},{"n":"Aceite de oliva virgen extra","g":0.5,"u":"cda","grupo":"grasa","sec":"Despensa"},{"n":"Sal","g":0,"u":"","grupo":"otro","sec":"Despensa"}],"tradicional":["Cuece las verduras y la patata 20 minutos con poca agua y tritúralas.","Haz la tortilla francesa con un hilo de aceite."],"thermomix":["Verduras y patata con 300 ml de agua: 20 min / 100 °C / vel 1.","Tritura 1 min / vel 5-10 progresivo.","La tortilla, en sartén."],"variantes":{"amparo":"Tortilla bien cuajada, sin parte líquida."}},
-{"id":"pisto-con-huevo","nombre":"Pisto con huevo a la plancha","categoria":"huevo","momento":["cena"],"tiempo":40,"ocasional":false,"salud":"Haz pisto doble y guarda la mitad para otro día.","ingredientes":[{"n":"Calabacín","g":100,"u":"g","grupo":"verdura","sec":"Frutería"},{"n":"Pimiento rojo","g":40,"u":"g","grupo":"verdura","sec":"Frutería"},{"n":"Pimiento verde","g":30,"u":"g","grupo":"verdura","sec":"Frutería"},{"n":"Cebolla","g":40,"u":"g","grupo":"verdura","sec":"Frutería"},{"n":"Tomate triturado","g":80,"u":"g","grupo":"verdura","sec":"Despensa"},{"n":"Huevos","g":2,"u":"ud","grupo":"proteina","sec":"Lácteos y huevos"},{"n":"Pan","g":30,"u":"g","grupo":"hidrato","sec":"Panadería"},{"n":"Aceite de oliva virgen extra","g":1,"u":"cda","grupo":"grasa","sec":"Despensa"},{"n":"Sal","g":0,"u":"","grupo":"otro","sec":"Despensa"}],"tradicional":["Pocha la cebolla y los pimientos 10 minutos, el calabacín 10 minutos y el tomate 15 minutos más.","Haz los huevos a la plancha con unas gotas de aceite y ponlos encima del pisto."],"thermomix":["Verduras en trozos: 4 s / vel 4.","Añade el aceite: 15 min / 120 °C / giro a la izquierda / vel cuchara.","Añade el tomate: 15 min / 100 °C / giro a la izquierda / vel cuchara, sin cubilete y con el cestillo encima.","Los huevos, a la plancha en sartén."],"variantes":{"amparo":"Huevo con la yema bien cuajada."}},
-{"id":"remojon-granadino","nombre":"Remojón granadino","categoria":"pescado","momento":["cena"],"tiempo":15,"ocasional":false,"salud":"Plato frío típico de Granada, muy ligero.","ingredientes":[{"n":"Naranjas","g":1,"u":"ud","grupo":"verdura","sec":"Frutería"},{"n":"Bacalao desalado","g":70,"u":"g","grupo":"proteina","sec":"Pescadería"},{"n":"Cebolleta","g":20,"u":"g","grupo":"verdura","sec":"Frutería"},{"n":"Aceitunas negras","g":15,"u":"g","grupo":"otro","sec":"Despensa"},{"n":"Huevos","g":0.5,"u":"ud","grupo":"proteina","sec":"Lácteos y huevos"},{"n":"Pan","g":30,"u":"g","grupo":"hidrato","sec":"Panadería"},{"n":"Jamón serrano","g":15,"u":"g","grupo":"proteina","sec":"Charcutería"},{"n":"Aceite de oliva virgen extra","g":1,"u":"cda","grupo":"grasa","sec":"Despensa"}],"tradicional":["Desmiga el bacalao desalado (o ásalo un poco antes).","Pela las naranjas a lo vivo y córtalas en trozos.","Mezcla con la cebolleta en juliana, las aceitunas y el huevo cocido. Aliña con el aceite.","Acompaña con una tostada con jamón."],"thermomix":["No hace falta la Thermomix: es un plato en crudo.","Solo el huevo: 500 ml de agua en el vaso y el huevo en el Varoma, 15 min / Varoma / vel 1."],"variantes":{"amparo":"Bacalao cocido o asado, nunca crudo. Naranja bien lavada antes de pelarla.","jose-antonio":"Sin aceitunas ni jamón: tostada con tomate."}},
-{"id":"pavo-con-verdura","nombre":"Pavo a la plancha con judías verdes y zanahoria","categoria":"carne","momento":["cena"],"tiempo":25,"ocasional":false,"salud":"","ingredientes":[{"n":"Pechuga de pavo","g":140,"u":"g","grupo":"proteina","sec":"Carnicería"},{"n":"Judías verdes","g":120,"u":"g","grupo":"verdura","sec":"Congelados"},{"n":"Zanahoria","g":40,"u":"g","grupo":"verdura","sec":"Frutería"},{"n":"Patata","g":70,"u":"g","grupo":"hidrato","sec":"Frutería"},{"n":"Aceite de oliva virgen extra","g":1,"u":"cda","grupo":"grasa","sec":"Despensa"},{"n":"Sal","g":0,"u":"","grupo":"otro","sec":"Despensa"}],"tradicional":["Cuece las judías, la zanahoria y la patata 15 minutos.","Haz el pavo a la plancha 3–4 minutos por lado.","Aliña la verdura con el aceite en crudo."],"thermomix":["Pon 700 ml de agua en el vaso y la patata en el cestillo.","Coloca judías, zanahoria y pavo en el Varoma: 22 min / Varoma / vel 1.","Aliña con el aceite en crudo."],"variantes":{"amparo":"Pavo bien hecho por dentro."}}
+ {
+  "id": "lentejas-con-verduras",
+  "nombre": "Lentejas con chorizo y verduras",
+  "categoria": "legumbre",
+  "momento": [
+   "comida"
+  ],
+  "tiempo": 50,
+  "ocasional": false,
+  "salud": "Sirve el chorizo aparte en la fuente: así cada uno se pone lo que le toca.",
+  "ingredientes": [
+   {
+    "n": "Lentejas pardinas",
+    "g": 70,
+    "u": "g",
+    "grupo": "hidrato",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Patata",
+    "g": 60,
+    "u": "g",
+    "grupo": "hidrato",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Zanahoria",
+    "g": 40,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Cebolla",
+    "g": 30,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Pimiento verde",
+    "g": 25,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Chorizo",
+    "g": 20,
+    "u": "g",
+    "grupo": "proteina",
+    "sec": "Charcutería"
+   },
+   {
+    "n": "Ajo",
+    "g": 0.5,
+    "u": "diente",
+    "grupo": "otro",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Aceite de oliva virgen extra",
+    "g": 0.5,
+    "u": "cda",
+    "grupo": "grasa",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Laurel, pimentón y sal",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   }
+  ],
+  "tradicional": [
+   "Pica la cebolla, el pimiento y el ajo y sofríelos 8 minutos con el aceite.",
+   "Añade el pimentón, las lentejas lavadas, la zanahoria y la patata en trozos, el chorizo en rodajas y el laurel. Cubre con agua unos tres dedos.",
+   "Cuece 35–40 minutos a fuego suave hasta que estén tiernas.",
+   "Sala al final y deja reposar 5 minutos."
+  ],
+  "thermomix": [
+   "Pon cebolla, pimiento y ajo en el vaso: 5 s / vel 5.",
+   "Añade el aceite: 7 min / 120 °C / vel 1.",
+   "Añade lentejas, zanahoria, patata, chorizo, laurel, pimentón y agua hasta 1,5 l: 40 min / 100 °C / giro a la izquierda / vel cuchara.",
+   "Rectifica de sal y deja reposar 5 minutos."
+  ],
+  "variantes": {
+   "alejandro": "Sin chorizo o una sola rodaja; plato sin la grasa de arriba.",
+   "jose-antonio": "Una rodaja de chorizo como mucho. Poca sal: sala su plato al final y con medida."
+  }
+ },
+ {
+  "id": "garbanzos-con-verduras",
+  "nombre": "Garbanzos con verduras",
+  "categoria": "legumbre",
+  "momento": [
+   "comida"
+  ],
+  "tiempo": 30,
+  "ocasional": false,
+  "salud": "Si están duros de digerir, pasa una parte del caldo y la verdura por la batidora.",
+  "ingredientes": [
+   {
+    "n": "Garbanzos cocidos",
+    "g": 120,
+    "u": "g",
+    "grupo": "hidrato",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Patata",
+    "g": 60,
+    "u": "g",
+    "grupo": "hidrato",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Zanahoria",
+    "g": 40,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Cebolla",
+    "g": 30,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Ajo",
+    "g": 0.5,
+    "u": "diente",
+    "grupo": "otro",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Aceite de oliva virgen extra",
+    "g": 0.5,
+    "u": "cda",
+    "grupo": "grasa",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Comino, pimentón y sal",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   }
+  ],
+  "tradicional": [
+   "Sofríe la cebolla y el ajo picados 6 minutos con el aceite.",
+   "Añade la zanahoria y la patata en trozos, el pimentón y el comino, y cubre con agua.",
+   "Cuece 15 minutos y añade los garbanzos lavados.",
+   "Cuece 10 minutos más y sala al final."
+  ],
+  "thermomix": [
+   "Pon cebolla y ajo en el vaso: 5 s / vel 5. Añade el aceite: 6 min / 120 °C / vel 1.",
+   "Añade zanahoria, patata, pimentón, comino y 700 ml de agua: 15 min / 100 °C / giro a la izquierda / vel cuchara.",
+   "Añade los garbanzos lavados: 8 min / 100 °C / giro a la izquierda / vel cuchara.",
+   "Rectifica de sal."
+  ],
+  "variantes": {
+   "jose-antonio": "Garbanzos de bote bien lavados (llevan sal). Poca sal: sala su plato al final y con medida."
+  }
+ },
+ {
+  "id": "caballa-al-horno",
+  "nombre": "Caballa al horno con patata",
+  "categoria": "pescado",
+  "momento": [
+   "comida",
+   "cena"
+  ],
+  "tiempo": 35,
+  "ocasional": false,
+  "salud": "Pescado azul: muy bueno para los triglicéridos.",
+  "ingredientes": [
+   {
+    "n": "Caballa",
+    "g": 170,
+    "u": "g",
+    "grupo": "proteina",
+    "sec": "Pescadería"
+   },
+   {
+    "n": "Patata",
+    "g": 150,
+    "u": "g",
+    "grupo": "hidrato",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Cebolla",
+    "g": 30,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Limón",
+    "g": 0.25,
+    "u": "ud",
+    "grupo": "otro",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Aceite de oliva virgen extra",
+    "g": 0.5,
+    "u": "cda",
+    "grupo": "grasa",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Sal y perejil",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   }
+  ],
+  "tradicional": [
+   "Enciende el horno a 200 °C.",
+   "Asa la patata y la cebolla en rodajas finas con la mitad del aceite 20 minutos.",
+   "Pon la caballa encima con limón, perejil y el resto del aceite.",
+   "Hornea 12–15 minutos."
+  ],
+  "thermomix": [
+   "La caballa sale mejor al horno.",
+   "Si quieres usar la Thermomix: 500 ml de agua en el vaso, patata y cebolla en el Varoma 15 min / Varoma / vel 1.",
+   "Añade la caballa en la bandeja del Varoma: 12 min más / Varoma / vel 1.",
+   "Aliña con aceite y limón."
+  ],
+  "variantes": {
+   "amparo": "Pescado bien hecho por dentro, que se separe en lascas.",
+   "jose-antonio": "Poca sal: sala su plato al final y con medida."
+  }
+ },
+ {
+  "id": "salmon-a-la-plancha",
+  "nombre": "Salmón a la plancha con puré de verduras",
+  "categoria": "pescado",
+  "momento": [
+   "comida",
+   "cena"
+  ],
+  "tiempo": 30,
+  "ocasional": false,
+  "salud": "Pescado azul, ideal para la cena.",
+  "ingredientes": [
+   {
+    "n": "Salmón",
+    "g": 150,
+    "u": "g",
+    "grupo": "proteina",
+    "sec": "Pescadería"
+   },
+   {
+    "n": "Calabacín",
+    "g": 100,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Zanahoria",
+    "g": 50,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Puerro",
+    "g": 40,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Patata",
+    "g": 60,
+    "u": "g",
+    "grupo": "hidrato",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Cebolla",
+    "g": 30,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Aceite de oliva virgen extra",
+    "g": 0.5,
+    "u": "cda",
+    "grupo": "grasa",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Sal",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   }
+  ],
+  "tradicional": [
+   "Cuece la verdura del puré 20 minutos en poca agua y tritúrala con un chorrito de aceite.",
+   "Haz el salmón a la plancha 4 minutos por cada lado.",
+   "Sirve con el puré."
+  ],
+  "thermomix": [
+   "Pon la verdura del puré en el vaso con 300 ml de agua: 20 min / 100 °C / vel 1.",
+   "Tritura 1 min / vel 5–10 subiendo poco a poco.",
+   "El salmón, a la plancha 4 minutos por cada lado."
+  ],
+  "variantes": {
+   "amparo": "Pescado bien hecho por dentro, que se separe en lascas.",
+   "jose-antonio": "Poca sal: sala su plato al final y con medida."
+  }
+ },
+ {
+  "id": "bacalao-rebozado",
+  "nombre": "Bacalao rebozado con ensalada de tomate",
+  "categoria": "pescado",
+  "momento": [
+   "comida",
+   "cena"
+  ],
+  "tiempo": 30,
+  "ocasional": true,
+  "salud": "Escurre bien el rebozado en papel de cocina.",
+  "ingredientes": [
+   {
+    "n": "Bacalao desalado",
+    "g": 150,
+    "u": "g",
+    "grupo": "proteina",
+    "sec": "Pescadería"
+   },
+   {
+    "n": "Harina",
+    "g": 15,
+    "u": "g",
+    "grupo": "hidrato",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Huevos",
+    "g": 0.5,
+    "u": "ud",
+    "grupo": "proteina",
+    "sec": "Lácteos y huevos"
+   },
+   {
+    "n": "Tomate",
+    "g": 100,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Aceite de girasol para freír",
+    "g": 1,
+    "u": "cda",
+    "grupo": "grasa",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Aceite de oliva virgen extra",
+    "g": 0.5,
+    "u": "cda",
+    "grupo": "grasa",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Sal",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   }
+  ],
+  "tradicional": [
+   "Seca bien el bacalao y córtalo en trozos.",
+   "Pásalo por harina y huevo batido.",
+   "Fríelo en aceite bien caliente 3 minutos por cada lado y escúrrelo.",
+   "Acompáñalo con tomate en rodajas aliñado."
+  ],
+  "thermomix": [
+   "Rebozado: mejor en sartén o en la air fryer.",
+   "En air fryer: pásalo por harina y huevo, pulveriza aceite y hazlo 10 min a 190 °C, dándole la vuelta a la mitad."
+  ],
+  "variantes": {
+   "alejandro": "Su trozo a la plancha o en la air fryer, sin freír.",
+   "amparo": "Pescado bien hecho por dentro, que se separe en lascas. Tomate bien lavado.",
+   "jose-antonio": "Bacalao bien desalado (24–48 h cambiando el agua). Sin sal añadida."
+  }
+ },
+ {
+  "id": "merluza-a-la-plancha",
+  "nombre": "Merluza a la plancha (o rebozada) con patata",
+  "categoria": "pescado",
+  "momento": [
+   "comida",
+   "cena"
+  ],
+  "tiempo": 25,
+  "ocasional": false,
+  "salud": "A la plancha es la opción ligera; rebozada, alguna vez.",
+  "ingredientes": [
+   {
+    "n": "Merluza",
+    "g": 170,
+    "u": "g",
+    "grupo": "proteina",
+    "sec": "Pescadería"
+   },
+   {
+    "n": "Patata",
+    "g": 150,
+    "u": "g",
+    "grupo": "hidrato",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Ajo",
+    "g": 0.5,
+    "u": "diente",
+    "grupo": "otro",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Aceite de oliva virgen extra",
+    "g": 0.5,
+    "u": "cda",
+    "grupo": "grasa",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Sal y perejil",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   }
+  ],
+  "tradicional": [
+   "Cuece la patata en trozos 15 minutos.",
+   "Haz la merluza a la plancha 3–4 minutos por cada lado.",
+   "Por encima, un majado de ajo, perejil y aceite.",
+   "Si la hacéis rebozada: harina y huevo y a la sartén o a la air fryer."
+  ],
+  "thermomix": [
+   "Pon 500 ml de agua en el vaso y la patata en el cestillo.",
+   "Merluza en el Varoma con ajo y perejil: 18 min / Varoma / vel 1.",
+   "Aliña con el aceite en crudo."
+  ],
+  "variantes": {
+   "alejandro": "La suya a la plancha o al vapor.",
+   "amparo": "Pescado bien hecho por dentro, que se separe en lascas.",
+   "jose-antonio": "Poca sal: sala su plato al final y con medida."
+  }
+ },
+ {
+  "id": "calamares-a-la-plancha",
+  "nombre": "Calamares a la plancha con ajo y perejil",
+  "categoria": "pescado",
+  "momento": [
+   "comida",
+   "cena"
+  ],
+  "tiempo": 25,
+  "ocasional": false,
+  "salud": "Plancha muy caliente y poco tiempo para que no queden duros.",
+  "ingredientes": [
+   {
+    "n": "Calamar",
+    "g": 170,
+    "u": "g",
+    "grupo": "proteina",
+    "sec": "Pescadería"
+   },
+   {
+    "n": "Patata",
+    "g": 120,
+    "u": "g",
+    "grupo": "hidrato",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Ajo",
+    "g": 1,
+    "u": "diente",
+    "grupo": "otro",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Aceite de oliva virgen extra",
+    "g": 0.5,
+    "u": "cda",
+    "grupo": "grasa",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Limón",
+    "g": 0.25,
+    "u": "ud",
+    "grupo": "otro",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Sal y perejil",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   }
+  ],
+  "tradicional": [
+   "Limpia el calamar y córtalo en anillas o tiras.",
+   "Cuece la patata en trozos 15 minutos.",
+   "Haz el calamar en la plancha muy caliente 4–5 minutos.",
+   "Añade ajo picado, perejil, aceite y unas gotas de limón."
+  ],
+  "thermomix": [
+   "Prepara la patata: 500 ml de agua en el vaso y patata en el cestillo 20 min / Varoma / vel 1.",
+   "El calamar, mejor en la plancha: 4–5 minutos a fuego fuerte."
+  ],
+  "variantes": {
+   "alejandro": "Si le sienta pesado, pártelo en trozos pequeños y bien hecho.",
+   "amparo": "Pescado bien hecho por dentro, que se separe en lascas.",
+   "jose-antonio": "Poca sal: sala su plato al final y con medida."
+  }
+ },
+ {
+  "id": "gambas-al-ajillo",
+  "nombre": "Gambas al ajillo con arroz blanco",
+  "categoria": "pescado",
+  "momento": [
+   "comida",
+   "cena"
+  ],
+  "tiempo": 20,
+  "ocasional": false,
+  "salud": "Usa gamba pelada congelada: más barata y rápida.",
+  "ingredientes": [
+   {
+    "n": "Gambas peladas",
+    "g": 120,
+    "u": "g",
+    "grupo": "proteina",
+    "sec": "Congelados"
+   },
+   {
+    "n": "Arroz",
+    "g": 50,
+    "u": "g",
+    "grupo": "hidrato",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Ajo",
+    "g": 1,
+    "u": "diente",
+    "grupo": "otro",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Aceite de oliva virgen extra",
+    "g": 1,
+    "u": "cda",
+    "grupo": "grasa",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Guindilla (opcional) y sal",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   }
+  ],
+  "tradicional": [
+   "Cuece el arroz 18 minutos y escúrrelo.",
+   "Dora el ajo laminado en el aceite sin que se queme.",
+   "Añade las gambas y hazlas 3–4 minutos hasta que estén bien rosadas.",
+   "Sirve con el arroz."
+  ],
+  "thermomix": [
+   "Arroz: 1 l de agua en el vaso; arroz en el cestillo 18 min / 100 °C / vel 4.",
+   "Las gambas, en sartén con el ajo 3–4 minutos."
+  ],
+  "variantes": {
+   "alejandro": "Menos aceite en su plato.",
+   "amparo": "Gambas bien hechas, opacas por dentro.",
+   "jose-antonio": "Poca sal: sala su plato al final y con medida."
+  }
+ },
+ {
+  "id": "mejillones-al-vapor",
+  "nombre": "Mejillones al vapor con limón",
+  "categoria": "pescado",
+  "momento": [
+   "cena"
+  ],
+  "tiempo": 20,
+  "ocasional": false,
+  "salud": "Descarta los mejillones que no se abran.",
+  "ingredientes": [
+   {
+    "n": "Mejillones",
+    "g": 350,
+    "u": "g",
+    "grupo": "proteina",
+    "sec": "Pescadería"
+   },
+   {
+    "n": "Limón",
+    "g": 0.25,
+    "u": "ud",
+    "grupo": "otro",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Pan",
+    "g": 40,
+    "u": "g",
+    "grupo": "hidrato",
+    "sec": "Panadería"
+   },
+   {
+    "n": "Laurel",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   }
+  ],
+  "tradicional": [
+   "Limpia los mejillones y quita las barbas.",
+   "Ponlos en una olla tapada con laurel y un chorrito de agua.",
+   "Cuando se abran, cuécelos 2 minutos más.",
+   "Sirve con limón y un poco de pan."
+  ],
+  "thermomix": [
+   "Pon 500 ml de agua y laurel en el vaso.",
+   "Mejillones en el Varoma: 15 min / Varoma / vel 1, hasta que se abran todos y 2 minutos más."
+  ],
+  "variantes": {
+   "amparo": "Que se abran del todo y cuezan 2 minutos más.",
+   "jose-antonio": "Sin sal añadida: ya son salados."
+  }
+ },
+ {
+  "id": "pez-espada-a-la-plancha",
+  "nombre": "Pez espada a la plancha con verduras",
+  "categoria": "pescado",
+  "momento": [
+   "comida",
+   "cena"
+  ],
+  "tiempo": 25,
+  "ocasional": false,
+  "salud": "Pescado azul; no lo dejes mucho para que no quede seco.",
+  "ingredientes": [
+   {
+    "n": "Pez espada",
+    "g": 160,
+    "u": "g",
+    "grupo": "proteina",
+    "sec": "Pescadería"
+   },
+   {
+    "n": "Calabacín",
+    "g": 120,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Zanahoria",
+    "g": 60,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Patata",
+    "g": 100,
+    "u": "g",
+    "grupo": "hidrato",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Aceite de oliva virgen extra",
+    "g": 0.5,
+    "u": "cda",
+    "grupo": "grasa",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Sal y orégano",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   }
+  ],
+  "tradicional": [
+   "Cuece la patata y la zanahoria en trozos 15 minutos.",
+   "Haz el calabacín a la plancha en rodajas.",
+   "Haz el pez espada 3–4 minutos por cada lado.",
+   "Aliña con aceite y orégano."
+  ],
+  "thermomix": [
+   "500 ml de agua en el vaso; patata en el cestillo.",
+   "Zanahoria y calabacín en el Varoma: 20 min / Varoma / vel 1.",
+   "El pez espada, a la plancha 3–4 minutos por cada lado."
+  ],
+  "variantes": {
+   "amparo": "Pescado bien hecho por dentro, que se separe en lascas.",
+   "jose-antonio": "Poca sal: sala su plato al final y con medida."
+  }
+ },
+ {
+  "id": "lomo-al-ajillo",
+  "nombre": "Lomo al ajillo con puré de verduras",
+  "categoria": "carne",
+  "momento": [
+   "comida",
+   "cena"
+  ],
+  "tiempo": 30,
+  "ocasional": false,
+  "salud": "Como se hace en casa: ajo, aceite y un poco de vino.",
+  "ingredientes": [
+   {
+    "n": "Lomo de cerdo",
+    "g": 150,
+    "u": "g",
+    "grupo": "proteina",
+    "sec": "Carnicería"
+   },
+   {
+    "n": "Ajo",
+    "g": 1,
+    "u": "diente",
+    "grupo": "otro",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Vino blanco",
+    "g": 20,
+    "u": "ml",
+    "grupo": "otro",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Aceite de oliva virgen extra",
+    "g": 0.5,
+    "u": "cda",
+    "grupo": "grasa",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Calabacín",
+    "g": 100,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Zanahoria",
+    "g": 50,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Puerro",
+    "g": 40,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Patata",
+    "g": 60,
+    "u": "g",
+    "grupo": "hidrato",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Cebolla",
+    "g": 30,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Sal y perejil",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   }
+  ],
+  "tradicional": [
+   "Haz el puré: cuece la verdura 20 minutos y tritúrala.",
+   "Dora el lomo en filetes con el aceite y el ajo laminado.",
+   "Añade el vino y deja que se evapore 2–3 minutos.",
+   "Termina con perejil."
+  ],
+  "thermomix": [
+   "Puré: verdura y 300 ml de agua en el vaso 20 min / 100 °C / vel 1; tritura 1 min / vel 5–10.",
+   "El lomo, en sartén: ajo, aceite y vino como siempre."
+  ],
+  "variantes": {
+   "amparo": "Carne bien hecha por dentro, sin partes rosadas.",
+   "jose-antonio": "Poca sal: sala su plato al final y con medida."
+  }
+ },
+ {
+  "id": "pavo-a-la-plancha",
+  "nombre": "Pavo a la plancha con patata y zanahoria",
+  "categoria": "carne",
+  "momento": [
+   "comida",
+   "cena"
+  ],
+  "tiempo": 25,
+  "ocasional": false,
+  "salud": "Proteína muy magra, ideal para la cena.",
+  "ingredientes": [
+   {
+    "n": "Pechuga de pavo",
+    "g": 150,
+    "u": "g",
+    "grupo": "proteina",
+    "sec": "Carnicería"
+   },
+   {
+    "n": "Patata",
+    "g": 150,
+    "u": "g",
+    "grupo": "hidrato",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Zanahoria",
+    "g": 60,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Aceite de oliva virgen extra",
+    "g": 0.5,
+    "u": "cda",
+    "grupo": "grasa",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Sal y pimienta",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   }
+  ],
+  "tradicional": [
+   "Cuece la patata y la zanahoria en trozos 15–18 minutos.",
+   "Haz el pavo a la plancha 3–4 minutos por cada lado.",
+   "Aliña la verdura con un poco de aceite."
+  ],
+  "thermomix": [
+   "500 ml de agua en el vaso; patata en el cestillo; zanahoria en el Varoma.",
+   "22 min / Varoma / vel 1.",
+   "El pavo, a la plancha."
+  ],
+  "variantes": {
+   "amparo": "Carne bien hecha por dentro, sin partes rosadas.",
+   "jose-antonio": "Poca sal: sala su plato al final y con medida."
+  }
+ },
+ {
+  "id": "pollo-con-arroz-y-pure",
+  "nombre": "Pollo a la plancha con arroz y puré de verduras",
+  "categoria": "carne",
+  "momento": [
+   "comida",
+   "cena"
+  ],
+  "tiempo": 35,
+  "ocasional": false,
+  "salud": "Plato completo y suave para la barriga.",
+  "ingredientes": [
+   {
+    "n": "Pechuga de pollo",
+    "g": 150,
+    "u": "g",
+    "grupo": "proteina",
+    "sec": "Carnicería"
+   },
+   {
+    "n": "Arroz",
+    "g": 50,
+    "u": "g",
+    "grupo": "hidrato",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Calabacín",
+    "g": 100,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Zanahoria",
+    "g": 50,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Puerro",
+    "g": 40,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Patata",
+    "g": 60,
+    "u": "g",
+    "grupo": "hidrato",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Cebolla",
+    "g": 30,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Aceite de oliva virgen extra",
+    "g": 0.5,
+    "u": "cda",
+    "grupo": "grasa",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Sal",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   }
+  ],
+  "tradicional": [
+   "Cuece el arroz 18 minutos.",
+   "Cuece la verdura del puré 20 minutos y tritúrala.",
+   "Haz el pollo a la plancha 5 minutos por cada lado."
+  ],
+  "thermomix": [
+   "Puré: verdura y 300 ml de agua 20 min / 100 °C / vel 1; tritura 1 min / vel 5–10. Reserva.",
+   "Arroz: 1 l de agua en el vaso, arroz en el cestillo 18 min / 100 °C / vel 4.",
+   "El pollo, a la plancha."
+  ],
+  "variantes": {
+   "amparo": "Carne bien hecha por dentro, sin partes rosadas.",
+   "jose-antonio": "Poca sal: sala su plato al final y con medida."
+  }
+ },
+ {
+  "id": "albondigas-en-salsa",
+  "nombre": "Albóndigas en salsa de tomate (o nata)",
+  "categoria": "carne",
+  "momento": [
+   "comida"
+  ],
+  "tiempo": 45,
+  "ocasional": false,
+  "salud": "Con salsa de tomate es más ligera que con nata.",
+  "ingredientes": [
+   {
+    "n": "Carne picada mixta",
+    "g": 130,
+    "u": "g",
+    "grupo": "proteina",
+    "sec": "Carnicería"
+   },
+   {
+    "n": "Huevos",
+    "g": 0.25,
+    "u": "ud",
+    "grupo": "proteina",
+    "sec": "Lácteos y huevos"
+   },
+   {
+    "n": "Pan rallado",
+    "g": 10,
+    "u": "g",
+    "grupo": "hidrato",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Tomate frito sin azúcar",
+    "g": 80,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Cebolla",
+    "g": 30,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Arroz",
+    "g": 40,
+    "u": "g",
+    "grupo": "hidrato",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Ajo",
+    "g": 0.5,
+    "u": "diente",
+    "grupo": "otro",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Aceite de oliva virgen extra",
+    "g": 0.5,
+    "u": "cda",
+    "grupo": "grasa",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Sal y perejil",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   }
+  ],
+  "tradicional": [
+   "Mezcla la carne con huevo, pan rallado, ajo y perejil; forma bolitas.",
+   "Dóralas en la sartén con el aceite y sácalas.",
+   "Pocha la cebolla, añade el tomate y las albóndigas y cuece 15 minutos.",
+   "Si la hacéis con nata, cambia el tomate por nata para cocinar."
+  ],
+  "thermomix": [
+   "Cebolla en el vaso 5 s / vel 5; con aceite 6 min / 120 °C / vel 1.",
+   "Añade el tomate y 100 ml de agua; coloca las albóndigas en el Varoma: 25 min / Varoma / vel 1.",
+   "Junta albóndigas y salsa: 5 min / 100 °C / giro a la izquierda / vel cuchara."
+  ],
+  "variantes": {
+   "alejandro": "Mejor con tomate que con nata.",
+   "amparo": "Carne bien hecha por dentro, sin partes rosadas.",
+   "jose-antonio": "Mejor con tomate. Poca sal: sala su plato al final y con medida."
+  }
+ },
+ {
+  "id": "hamburguesas-caseras",
+  "nombre": "Hamburguesas caseras con pan brioche",
+  "categoria": "carne",
+  "momento": [
+   "cena"
+  ],
+  "tiempo": 25,
+  "ocasional": true,
+  "salud": "Una por persona. Elige pollo, pavo, cerdo o ternera según lo que haya.",
+  "ingredientes": [
+   {
+    "n": "Hamburguesa (pollo, pavo, cerdo o ternera)",
+    "g": 1,
+    "u": "ud",
+    "grupo": "proteina",
+    "sec": "Carnicería"
+   },
+   {
+    "n": "Pan de hamburguesa brioche",
+    "g": 1,
+    "u": "ud",
+    "grupo": "hidrato",
+    "sec": "Panadería"
+   },
+   {
+    "n": "Queso en lonchas",
+    "g": 1,
+    "u": "ud",
+    "grupo": "proteina",
+    "sec": "Lácteos y huevos"
+   },
+   {
+    "n": "Tomate",
+    "g": 40,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Cebolla",
+    "g": 40,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Aceite de oliva virgen extra",
+    "g": 0.25,
+    "u": "cda",
+    "grupo": "grasa",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Sal",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   }
+  ],
+  "tradicional": [
+   "Pocha o carameliza la cebolla a fuego lento 15 minutos (o hazla a la plancha).",
+   "Haz las hamburguesas a la plancha 4–5 minutos por cada lado.",
+   "Pon el queso encima al final para que se funda.",
+   "Monta con el pan, el tomate y la cebolla."
+  ],
+  "thermomix": [
+   "La Thermomix sirve para la cebolla caramelizada: cebolla en juliana con aceite 20 min / 120 °C / giro a la izquierda / vel cuchara, sin cubilete.",
+   "Las hamburguesas, a la plancha."
+  ],
+  "variantes": {
+   "alejandro": "Hamburguesa de pollo o pavo, sin queso o con una loncha light.",
+   "amparo": "Carne bien hecha por dentro, sin partes rosadas. Tomate bien lavado.",
+   "jose-antonio": "Pollo o pavo mejor que ternera; queso con poca sal."
+  }
+ },
+ {
+  "id": "alitas-de-pollo",
+  "nombre": "Alitas de pollo al horno con patatas",
+  "categoria": "carne",
+  "momento": [
+   "comida",
+   "cena"
+  ],
+  "tiempo": 45,
+  "ocasional": true,
+  "salud": "Al horno o en la air fryer quedan crujientes sin freír.",
+  "ingredientes": [
+   {
+    "n": "Alitas de pollo",
+    "g": 250,
+    "u": "g",
+    "grupo": "proteina",
+    "sec": "Carnicería"
+   },
+   {
+    "n": "Patata",
+    "g": 150,
+    "u": "g",
+    "grupo": "hidrato",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Ajo",
+    "g": 0.5,
+    "u": "diente",
+    "grupo": "otro",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Aceite de oliva virgen extra",
+    "g": 0.5,
+    "u": "cda",
+    "grupo": "grasa",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Pimentón, ajo en polvo y sal",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   }
+  ],
+  "tradicional": [
+   "Adoba las alitas con aceite, ajo, pimentón y sal.",
+   "Hornea a 200 °C 35–40 minutos, dándoles la vuelta a la mitad.",
+   "Haz las patatas en gajos en la misma bandeja o en la air fryer."
+  ],
+  "thermomix": [
+   "Mejor al horno o en la air fryer: 25 min a 190 °C, dándoles la vuelta a la mitad."
+  ],
+  "variantes": {
+   "alejandro": "Pocas alitas y sin piel; más patata cocida que frita.",
+   "amparo": "Carne bien hecha por dentro, sin partes rosadas.",
+   "jose-antonio": "Poca sal: sala su plato al final y con medida."
+  }
+ },
+ {
+  "id": "salchichas-al-vino",
+  "nombre": "Salchichas al vino con tomate y patatas",
+  "categoria": "carne",
+  "momento": [
+   "comida",
+   "cena"
+  ],
+  "tiempo": 30,
+  "ocasional": true,
+  "salud": "Pincha las salchichas para que suelten grasa.",
+  "ingredientes": [
+   {
+    "n": "Salchichas frescas",
+    "g": 120,
+    "u": "g",
+    "grupo": "proteina",
+    "sec": "Carnicería"
+   },
+   {
+    "n": "Vino blanco",
+    "g": 30,
+    "u": "ml",
+    "grupo": "otro",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Tomate frito sin azúcar",
+    "g": 60,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Cebolla",
+    "g": 30,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Patata",
+    "g": 150,
+    "u": "g",
+    "grupo": "hidrato",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Ajo",
+    "g": 0.5,
+    "u": "diente",
+    "grupo": "otro",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Aceite de oliva virgen extra",
+    "g": 0.5,
+    "u": "cda",
+    "grupo": "grasa",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Sal",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   }
+  ],
+  "tradicional": [
+   "Dora las salchichas y sácalas.",
+   "Pocha la cebolla y el ajo, añade el vino y deja que se evapore.",
+   "Añade el tomate y las salchichas y cuece 10 minutos.",
+   "Acompaña con las patatas (cocidas, al horno o fritas)."
+  ],
+  "thermomix": [
+   "Cebolla y ajo 5 s / vel 5; con aceite 6 min / 120 °C / vel 1.",
+   "Añade vino, tomate y salchichas: 15 min / 100 °C / giro a la izquierda / vel cuchara.",
+   "Patatas: en el Varoma a la vez, 25 min / Varoma / vel 1."
+  ],
+  "variantes": {
+   "alejandro": "Salchichas de pollo o pavo si las hay; patatas cocidas.",
+   "amparo": "Carne bien hecha por dentro, sin partes rosadas.",
+   "jose-antonio": "Salchichas de pollo o pavo mejor. Poca sal: sala su plato al final y con medida."
+  }
+ },
+ {
+  "id": "arroz-a-la-cubana",
+  "nombre": "Arroz a la cubana",
+  "categoria": "arroz-pasta",
+  "momento": [
+   "comida"
+  ],
+  "tiempo": 25,
+  "ocasional": false,
+  "salud": "Tomate frito natural o de bote sin azúcar.",
+  "ingredientes": [
+   {
+    "n": "Arroz",
+    "g": 70,
+    "u": "g",
+    "grupo": "hidrato",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Tomate frito sin azúcar",
+    "g": 80,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Huevos",
+    "g": 1,
+    "u": "ud",
+    "grupo": "proteina",
+    "sec": "Lácteos y huevos"
+   },
+   {
+    "n": "Ajo",
+    "g": 0.5,
+    "u": "diente",
+    "grupo": "otro",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Aceite de oliva virgen extra",
+    "g": 0.5,
+    "u": "cda",
+    "grupo": "grasa",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Sal",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   }
+  ],
+  "tradicional": [
+   "Cuece el arroz 18 minutos con un diente de ajo y escúrrelo.",
+   "Calienta el tomate.",
+   "Haz el huevo a la plancha o en la air fryer.",
+   "Sirve el arroz con el tomate y el huevo encima."
+  ],
+  "thermomix": [
+   "1 l de agua y ajo en el vaso; arroz en el cestillo 18 min / 100 °C / vel 4.",
+   "Tomate: 4 min / 90 °C / vel 1.",
+   "El huevo, a la plancha o en la air fryer."
+  ],
+  "variantes": {
+   "alejandro": "Huevo a la plancha o en la air fryer, no frito.",
+   "amparo": "Huevo con la yema bien cuajada.",
+   "jose-antonio": "Poca sal: sala su plato al final y con medida."
+  }
+ },
+ {
+  "id": "arroz-tres-delicias",
+  "nombre": "Arroz tres delicias de casa",
+  "categoria": "arroz-pasta",
+  "momento": [
+   "comida",
+   "cena"
+  ],
+  "tiempo": 30,
+  "ocasional": false,
+  "salud": "Con salchichas, tortilla francesa y lomo en dados, como en casa.",
+  "ingredientes": [
+   {
+    "n": "Arroz",
+    "g": 70,
+    "u": "g",
+    "grupo": "hidrato",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Salchichas frescas",
+    "g": 40,
+    "u": "g",
+    "grupo": "proteina",
+    "sec": "Carnicería"
+   },
+   {
+    "n": "Lomo de cerdo",
+    "g": 50,
+    "u": "g",
+    "grupo": "proteina",
+    "sec": "Carnicería"
+   },
+   {
+    "n": "Huevos",
+    "g": 1,
+    "u": "ud",
+    "grupo": "proteina",
+    "sec": "Lácteos y huevos"
+   },
+   {
+    "n": "Guisantes",
+    "g": 30,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Congelados"
+   },
+   {
+    "n": "Zanahoria",
+    "g": 30,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Aceite de oliva virgen extra",
+    "g": 0.5,
+    "u": "cda",
+    "grupo": "grasa",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Sal (y soja baja en sal opcional)",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   }
+  ],
+  "tradicional": [
+   "Cuece el arroz 18 minutos y escúrrelo.",
+   "Haz una tortilla francesa y córtala en tiras.",
+   "Saltea en la sartén el lomo en dados, las salchichas en rodajas, la zanahoria y los guisantes.",
+   "Añade el arroz y la tortilla y saltea 3 minutos más."
+  ],
+  "thermomix": [
+   "Arroz: 1 l de agua en el vaso, arroz en el cestillo 18 min / 100 °C / vel 4.",
+   "Zanahoria y guisantes en el Varoma a la vez.",
+   "Saltea lomo, salchichas y tortilla en sartén y junta todo."
+  ],
+  "variantes": {
+   "alejandro": "Menos salchicha y más lomo.",
+   "amparo": "Huevo con la yema bien cuajada. Carne bien hecha por dentro, sin partes rosadas.",
+   "jose-antonio": "Sin soja o baja en sal. Poca sal: sala su plato al final y con medida."
+  }
+ },
+ {
+  "id": "pasta-con-tomate-y-carne",
+  "nombre": "Pasta con tomate y carne picada",
+  "categoria": "arroz-pasta",
+  "momento": [
+   "comida"
+  ],
+  "tiempo": 25,
+  "ocasional": false,
+  "salud": "Espaguetis, tornillos de espinacas o la pasta que haya.",
+  "ingredientes": [
+   {
+    "n": "Pasta",
+    "g": 80,
+    "u": "g",
+    "grupo": "hidrato",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Carne picada mixta",
+    "g": 80,
+    "u": "g",
+    "grupo": "proteina",
+    "sec": "Carnicería"
+   },
+   {
+    "n": "Tomate frito sin azúcar",
+    "g": 80,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Cebolla",
+    "g": 25,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Aceite de oliva virgen extra",
+    "g": 0.5,
+    "u": "cda",
+    "grupo": "grasa",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Sal y orégano",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   }
+  ],
+  "tradicional": [
+   "Cuece la pasta el tiempo del paquete.",
+   "Pocha la cebolla, añade la carne y dórala bien.",
+   "Añade el tomate y el orégano y cuece 8 minutos.",
+   "Mezcla con la pasta."
+  ],
+  "thermomix": [
+   "Cebolla 5 s / vel 5; con aceite 5 min / 120 °C / vel 1.",
+   "Carne: 8 min / 120 °C / giro a la izquierda / vel cuchara.",
+   "Tomate: 8 min / 100 °C / giro a la izquierda / vel cuchara. La pasta, en olla aparte."
+  ],
+  "variantes": {
+   "alejandro": "Ración de pasta más pequeña y más salsa con carne.",
+   "amparo": "Carne bien hecha por dentro, sin partes rosadas.",
+   "jose-antonio": "Poca sal: sala su plato al final y con medida."
+  }
+ },
+ {
+  "id": "pasta-con-nata-y-pollo",
+  "nombre": "Pasta con nata y pollo (o cerdo)",
+  "categoria": "arroz-pasta",
+  "momento": [
+   "comida"
+  ],
+  "tiempo": 25,
+  "ocasional": true,
+  "salud": "La nata se puede cambiar por leche evaporada para aligerar.",
+  "ingredientes": [
+   {
+    "n": "Pasta",
+    "g": 80,
+    "u": "g",
+    "grupo": "hidrato",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Pechuga de pollo",
+    "g": 80,
+    "u": "g",
+    "grupo": "proteina",
+    "sec": "Carnicería"
+   },
+   {
+    "n": "Nata para cocinar",
+    "g": 50,
+    "u": "ml",
+    "grupo": "grasa",
+    "sec": "Lácteos y huevos"
+   },
+   {
+    "n": "Cebolla",
+    "g": 25,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Aceite de oliva virgen extra",
+    "g": 0.5,
+    "u": "cda",
+    "grupo": "grasa",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Sal y pimienta",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   }
+  ],
+  "tradicional": [
+   "Cuece la pasta el tiempo del paquete.",
+   "Pocha la cebolla y dora el pollo (o cerdo) en dados.",
+   "Añade la nata y cuece 4 minutos.",
+   "Mezcla con la pasta."
+  ],
+  "thermomix": [
+   "Cebolla 5 s / vel 5; con aceite 5 min / 120 °C / vel 1.",
+   "Pollo en dados: 8 min / 100 °C / giro a la izquierda / vel cuchara.",
+   "Nata: 4 min / 90 °C / giro a la izquierda / vel cuchara. La pasta, en olla aparte."
+  ],
+  "variantes": {
+   "alejandro": "Su ración con tomate en vez de nata, o con leche evaporada.",
+   "amparo": "Carne bien hecha por dentro, sin partes rosadas.",
+   "jose-antonio": "Mejor con poca nata. Poca sal: sala su plato al final y con medida."
+  }
+ },
+ {
+  "id": "paella-mixta",
+  "nombre": "Paella",
+  "categoria": "arroz-pasta",
+  "momento": [
+   "comida"
+  ],
+  "tiempo": 50,
+  "ocasional": false,
+  "salud": "Con pescado o carne según lo que haya, y guisantes.",
+  "ingredientes": [
+   {
+    "n": "Arroz",
+    "g": 80,
+    "u": "g",
+    "grupo": "hidrato",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Contramuslo de pollo",
+    "g": 80,
+    "u": "g",
+    "grupo": "proteina",
+    "sec": "Carnicería"
+   },
+   {
+    "n": "Gambas peladas",
+    "g": 40,
+    "u": "g",
+    "grupo": "proteina",
+    "sec": "Congelados"
+   },
+   {
+    "n": "Guisantes",
+    "g": 25,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Congelados"
+   },
+   {
+    "n": "Pimiento rojo",
+    "g": 25,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Tomate triturado",
+    "g": 40,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Ajo",
+    "g": 0.5,
+    "u": "diente",
+    "grupo": "otro",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Aceite de oliva virgen extra",
+    "g": 1,
+    "u": "cda",
+    "grupo": "grasa",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Caldo de pollo",
+    "g": 250,
+    "u": "ml",
+    "grupo": "otro",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Colorante o azafrán y sal",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   }
+  ],
+  "tradicional": [
+   "Dora el pollo en la paellera con el aceite y aparta.",
+   "Sofríe el pimiento, el ajo y el tomate.",
+   "Añade el arroz, el caldo caliente, el colorante, el pollo y los guisantes.",
+   "Cuece 18 minutos sin remover; añade las gambas los últimos 5 minutos y deja reposar."
+  ],
+  "thermomix": [
+   "La paella sale mejor en paellera.",
+   "Versión Thermomix: sofrito 8 min / 120 °C / vel 1; pollo 5 min / 120 °C / giro a la izquierda / vel cuchara; arroz y caldo 15 min / 100 °C / giro a la izquierda / vel cuchara; gambas los últimos 4 min."
+  ],
+  "variantes": {
+   "alejandro": "No come paella: ese día come de otro plato (por ejemplo pollo a la plancha).",
+   "amparo": "Carne bien hecha por dentro, sin partes rosadas. Gambas bien hechas.",
+   "jose-antonio": "Caldo casero o bajo en sal. Poca sal: sala su plato al final y con medida."
+  }
+ },
+ {
+  "id": "arroz-caldoso",
+  "nombre": "Arroz caldoso",
+  "categoria": "arroz-pasta",
+  "momento": [
+   "comida"
+  ],
+  "tiempo": 45,
+  "ocasional": false,
+  "salud": "Con pollo, costilla o marisco según lo que haya.",
+  "ingredientes": [
+   {
+    "n": "Arroz",
+    "g": 70,
+    "u": "g",
+    "grupo": "hidrato",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Contramuslo de pollo",
+    "g": 90,
+    "u": "g",
+    "grupo": "proteina",
+    "sec": "Carnicería"
+   },
+   {
+    "n": "Pimiento rojo",
+    "g": 25,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Tomate triturado",
+    "g": 40,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Cebolla",
+    "g": 25,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Ajo",
+    "g": 0.5,
+    "u": "diente",
+    "grupo": "otro",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Aceite de oliva virgen extra",
+    "g": 1,
+    "u": "cda",
+    "grupo": "grasa",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Caldo de pollo",
+    "g": 400,
+    "u": "ml",
+    "grupo": "otro",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Colorante o azafrán y sal",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   }
+  ],
+  "tradicional": [
+   "Dora el pollo y aparta.",
+   "Sofríe cebolla, pimiento, ajo y tomate.",
+   "Añade el caldo, el pollo y el colorante y, cuando hierva, el arroz.",
+   "Cuece 17–18 minutos: tiene que quedar con caldo."
+  ],
+  "thermomix": [
+   "Sofrito: cebolla, pimiento y ajo 5 s / vel 5; con aceite y tomate 8 min / 120 °C / vel 1.",
+   "Pollo: 5 min / 120 °C / giro a la izquierda / vel cuchara.",
+   "Caldo y arroz: 17 min / 100 °C / giro a la izquierda / vel cuchara."
+  ],
+  "variantes": {
+   "alejandro": "No le gusta: ese día come de otro plato.",
+   "amparo": "Carne bien hecha por dentro, sin partes rosadas.",
+   "jose-antonio": "Caldo casero o bajo en sal. Poca sal: sala su plato al final y con medida."
+  }
+ },
+ {
+  "id": "tortilla-francesa-con-queso",
+  "nombre": "Tortilla francesa con queso y puré de verduras",
+  "categoria": "huevo",
+  "momento": [
+   "cena"
+  ],
+  "tiempo": 25,
+  "ocasional": false,
+  "salud": "Cena rápida y suave.",
+  "ingredientes": [
+   {
+    "n": "Huevos",
+    "g": 2,
+    "u": "ud",
+    "grupo": "proteina",
+    "sec": "Lácteos y huevos"
+   },
+   {
+    "n": "Queso rallado",
+    "g": 15,
+    "u": "g",
+    "grupo": "proteina",
+    "sec": "Lácteos y huevos"
+   },
+   {
+    "n": "Calabacín",
+    "g": 100,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Zanahoria",
+    "g": 50,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Puerro",
+    "g": 40,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Patata",
+    "g": 60,
+    "u": "g",
+    "grupo": "hidrato",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Cebolla",
+    "g": 30,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Aceite de oliva virgen extra",
+    "g": 0.25,
+    "u": "cda",
+    "grupo": "grasa",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Sal",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   }
+  ],
+  "tradicional": [
+   "Haz el puré: cuece la verdura 20 minutos y tritúrala.",
+   "Bate los huevos con el queso.",
+   "Cuaja la tortilla en una sartén con unas gotas de aceite."
+  ],
+  "thermomix": [
+   "Puré: verdura y 300 ml de agua 20 min / 100 °C / vel 1; tritura 1 min / vel 5–10.",
+   "La tortilla, en sartén."
+  ],
+  "variantes": {
+   "alejandro": "Queso light o la mitad.",
+   "amparo": "Tortilla bien cuajada por dentro.",
+   "jose-antonio": "Queso con poca sal."
+  }
+ },
+ {
+  "id": "tortilla-de-patatas",
+  "nombre": "Tortilla de patatas",
+  "categoria": "huevo",
+  "momento": [
+   "comida",
+   "cena"
+  ],
+  "tiempo": 40,
+  "ocasional": false,
+  "salud": "Con cebolla o sin ella. Las patatas se pueden pochar en la air fryer con muy poco aceite.",
+  "ingredientes": [
+   {
+    "n": "Huevos",
+    "g": 1.5,
+    "u": "ud",
+    "grupo": "proteina",
+    "sec": "Lácteos y huevos"
+   },
+   {
+    "n": "Patata",
+    "g": 150,
+    "u": "g",
+    "grupo": "hidrato",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Cebolla",
+    "g": 30,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Aceite de oliva virgen extra",
+    "g": 1.5,
+    "u": "cda",
+    "grupo": "grasa",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Sal",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   }
+  ],
+  "tradicional": [
+   "Corta la patata (y la cebolla) en láminas finas.",
+   "Pócalas a fuego medio con el aceite 20 minutos y escúrrelas.",
+   "Mezcla con los huevos batidos.",
+   "Cuaja la tortilla por los dos lados."
+  ],
+  "thermomix": [
+   "Patata y cebolla en láminas en el vaso con 300 ml de agua y sal: 15 min / Varoma / giro a la izquierda / vel cuchara (o en el Varoma).",
+   "Escurre, dóralas 2 minutos en sartén y mezcla con los huevos.",
+   "Cuaja en la sartén."
+  ],
+  "variantes": {
+   "alejandro": "Mejor con la patata hecha en la Thermomix o la air fryer, con poco aceite.",
+   "amparo": "Tortilla bien cuajada, nada jugosa por dentro.",
+   "jose-antonio": "Poca sal: sala su plato al final y con medida."
+  }
+ },
+ {
+  "id": "tortilla-de-espinacas",
+  "nombre": "Tortilla de espinacas o acelgas",
+  "categoria": "huevo",
+  "momento": [
+   "cena"
+  ],
+  "tiempo": 20,
+  "ocasional": false,
+  "salud": "Escurre muy bien la verdura para que no suelte agua.",
+  "ingredientes": [
+   {
+    "n": "Huevos",
+    "g": 2,
+    "u": "ud",
+    "grupo": "proteina",
+    "sec": "Lácteos y huevos"
+   },
+   {
+    "n": "Espinacas o acelgas",
+    "g": 100,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Ajo",
+    "g": 0.5,
+    "u": "diente",
+    "grupo": "otro",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Aceite de oliva virgen extra",
+    "g": 0.5,
+    "u": "cda",
+    "grupo": "grasa",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Pan",
+    "g": 30,
+    "u": "g",
+    "grupo": "hidrato",
+    "sec": "Panadería"
+   },
+   {
+    "n": "Sal",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   }
+  ],
+  "tradicional": [
+   "Saltea la verdura picada con el ajo 4 minutos y escúrrela.",
+   "Mézclala con los huevos batidos.",
+   "Cuaja la tortilla por los dos lados.",
+   "Acompaña con un poco de pan."
+  ],
+  "thermomix": [
+   "Verdura en el Varoma con 500 ml de agua en el vaso: 12 min / Varoma / vel 1.",
+   "Escurre, mezcla con los huevos y cuaja en sartén."
+  ],
+  "variantes": {
+   "alejandro": "Si las hojas le sientan mal, pica la verdura muy fina.",
+   "amparo": "Verdura bien lavada y tortilla bien cuajada.",
+   "jose-antonio": "Poca sal: sala su plato al final y con medida."
+  }
+ },
+ {
+  "id": "huevo-con-patatas",
+  "nombre": "Huevo con patatas",
+  "categoria": "huevo",
+  "momento": [
+   "comida",
+   "cena"
+  ],
+  "tiempo": 30,
+  "ocasional": true,
+  "salud": "Las patatas en la air fryer gastan mucho menos aceite.",
+  "ingredientes": [
+   {
+    "n": "Huevos",
+    "g": 1,
+    "u": "ud",
+    "grupo": "proteina",
+    "sec": "Lácteos y huevos"
+   },
+   {
+    "n": "Patata",
+    "g": 180,
+    "u": "g",
+    "grupo": "hidrato",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Aceite de girasol para freír",
+    "g": 1,
+    "u": "cda",
+    "grupo": "grasa",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Sal",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   }
+  ],
+  "tradicional": [
+   "Corta las patatas en bastones y sécalas.",
+   "Fríelas o hazlas en la air fryer 20 minutos a 190 °C, removiendo a la mitad.",
+   "Haz el huevo frito o en la air fryer (8–10 minutos a 180 °C en un molde)."
+  ],
+  "thermomix": [
+   "Mejor en air fryer o sartén."
+  ],
+  "variantes": {
+   "alejandro": "Patatas y huevo en la air fryer, no fritos.",
+   "amparo": "Huevo con la yema bien cuajada.",
+   "jose-antonio": "Poca sal en las patatas."
+  }
+ },
+ {
+  "id": "pisto-de-tres-pimientos",
+  "nombre": "Pisto de tres pimientos",
+  "categoria": "verdura",
+  "momento": [
+   "comida",
+   "cena"
+  ],
+  "tiempo": 45,
+  "ocasional": false,
+  "salud": "Sale mejor en cantidad: lo que sobre se congela.",
+  "ingredientes": [
+   {
+    "n": "Pimiento rojo",
+    "g": 60,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Pimiento verde",
+    "g": 50,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Pimiento amarillo",
+    "g": 50,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Calabacín",
+    "g": 100,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Cebolla",
+    "g": 50,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Tomate triturado",
+    "g": 80,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Pan",
+    "g": 40,
+    "u": "g",
+    "grupo": "hidrato",
+    "sec": "Panadería"
+   },
+   {
+    "n": "Aceite de oliva virgen extra",
+    "g": 1,
+    "u": "cda",
+    "grupo": "grasa",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Sal",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   }
+  ],
+  "tradicional": [
+   "Pica toda la verdura en dados.",
+   "Pocha la cebolla y los pimientos 15 minutos.",
+   "Añade el calabacín 10 minutos y luego el tomate.",
+   "Cuece 15 minutos a fuego suave. Acompaña con pan."
+  ],
+  "thermomix": [
+   "Cebolla y pimientos en trozos 4 s / vel 4; con aceite 12 min / 120 °C / giro a la izquierda / vel cuchara.",
+   "Calabacín: 8 min / 120 °C / giro a la izquierda / vel cuchara.",
+   "Tomate: 15 min / 100 °C / giro a la izquierda / vel cuchara, sin cubilete."
+  ],
+  "variantes": {
+   "alejandro": "Si los pimientos le sientan mal, pásalo por la batidora.",
+   "jose-antonio": "Poca sal: sala su plato al final y con medida."
+  }
+ },
+ {
+  "id": "pure-con-pechuga",
+  "nombre": "Puré de verduras con pechuga a la plancha",
+  "categoria": "verdura",
+  "momento": [
+   "cena"
+  ],
+  "tiempo": 30,
+  "ocasional": false,
+  "salud": "La cena ligera de casa.",
+  "ingredientes": [
+   {
+    "n": "Calabacín",
+    "g": 100,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Zanahoria",
+    "g": 50,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Puerro",
+    "g": 40,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Patata",
+    "g": 60,
+    "u": "g",
+    "grupo": "hidrato",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Cebolla",
+    "g": 30,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Pechuga de pollo",
+    "g": 130,
+    "u": "g",
+    "grupo": "proteina",
+    "sec": "Carnicería"
+   },
+   {
+    "n": "Aceite de oliva virgen extra",
+    "g": 0.5,
+    "u": "cda",
+    "grupo": "grasa",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Sal",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   }
+  ],
+  "tradicional": [
+   "Cuece la verdura 20 minutos en poca agua.",
+   "Tritúrala con un chorrito de aceite.",
+   "Haz la pechuga a la plancha 5 minutos por cada lado."
+  ],
+  "thermomix": [
+   "Verdura y 300 ml de agua en el vaso: 20 min / 100 °C / vel 1.",
+   "Tritura 1 min / vel 5–10 subiendo poco a poco.",
+   "La pechuga, a la plancha."
+  ],
+  "variantes": {
+   "amparo": "Carne bien hecha por dentro, sin partes rosadas.",
+   "jose-antonio": "Poca sal: sala su plato al final y con medida."
+  }
+ },
+ {
+  "id": "sopa-de-picadillo",
+  "nombre": "Sopa de picadillo",
+  "categoria": "sopa",
+  "momento": [
+   "cena"
+  ],
+  "tiempo": 40,
+  "ocasional": false,
+  "salud": "Con picatostes, huevo duro, pollo y jamón troceado.",
+  "ingredientes": [
+   {
+    "n": "Caldo de pollo",
+    "g": 350,
+    "u": "ml",
+    "grupo": "otro",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Pechuga de pollo",
+    "g": 40,
+    "u": "g",
+    "grupo": "proteina",
+    "sec": "Carnicería"
+   },
+   {
+    "n": "Huevos",
+    "g": 0.5,
+    "u": "ud",
+    "grupo": "proteina",
+    "sec": "Lácteos y huevos"
+   },
+   {
+    "n": "Jamón serrano en taquitos",
+    "g": 15,
+    "u": "g",
+    "grupo": "proteina",
+    "sec": "Charcutería"
+   },
+   {
+    "n": "Fideos",
+    "g": 20,
+    "u": "g",
+    "grupo": "hidrato",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Pan",
+    "g": 20,
+    "u": "g",
+    "grupo": "hidrato",
+    "sec": "Panadería"
+   },
+   {
+    "n": "Hierbabuena",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   }
+  ],
+  "tradicional": [
+   "Cuece el huevo 10 minutos y pícalo.",
+   "Cuece el pollo en el caldo 15 minutos y desmígalo.",
+   "Añade los fideos 5 minutos.",
+   "Sirve con huevo, jamón, pollo, picatostes de pan tostado y hierbabuena."
+  ],
+  "thermomix": [
+   "Huevo en el cestillo con el caldo: 15 min / 100 °C / vel 1. Saca el huevo y el pollo.",
+   "Fideos: 5 min / 100 °C / giro a la izquierda / vel cuchara.",
+   "Sirve con todo picado y los picatostes."
+  ],
+  "variantes": {
+   "amparo": "Huevo bien duro.",
+   "jose-antonio": "Caldo casero o bajo en sal y la mitad de jamón."
+  }
+ },
+ {
+  "id": "sopa-de-fideos",
+  "nombre": "Sopa de fideos",
+  "categoria": "sopa",
+  "momento": [
+   "cena"
+  ],
+  "tiempo": 25,
+  "ocasional": false,
+  "salud": "Si hay caldo casero congelado, este es el día.",
+  "ingredientes": [
+   {
+    "n": "Caldo de pollo",
+    "g": 350,
+    "u": "ml",
+    "grupo": "otro",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Fideos",
+    "g": 30,
+    "u": "g",
+    "grupo": "hidrato",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Zanahoria",
+    "g": 30,
+    "u": "g",
+    "grupo": "verdura",
+    "sec": "Frutería"
+   },
+   {
+    "n": "Huevos",
+    "g": 0.5,
+    "u": "ud",
+    "grupo": "proteina",
+    "sec": "Lácteos y huevos"
+   },
+   {
+    "n": "Sal",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   }
+  ],
+  "tradicional": [
+   "Calienta el caldo con la zanahoria en trocitos 10 minutos.",
+   "Añade los fideos 5 minutos.",
+   "Si quieres, añade huevo duro picado."
+  ],
+  "thermomix": [
+   "Caldo y zanahoria: 10 min / 100 °C / vel 1.",
+   "Fideos: 5 min / 100 °C / giro a la izquierda / vel cuchara."
+  ],
+  "variantes": {
+   "amparo": "Huevo bien duro.",
+   "jose-antonio": "Caldo casero o bajo en sal."
+  }
+ }
 ]
