@@ -14,7 +14,7 @@ function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padSta
 function addD(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x }
 const fmtD = d => d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
 const hoyD = new Date();
-const S = { user: null, admin: false, miembro: false, personas: [], recetas: [], pendientes: [], menu: null, compra: null, salud: [], basicos: [], tiendas: {}, despensa: {}, consumos: [], supers: ['Lidl', 'Mercadona'], productosPack: {}, vt: 'todo', vista: 'lista', tab: 'hoy', week: mon(addD(hoyD, hoyD.getDay() === 6 || hoyD.getDay() === 0 ? 2 : 0)), loaded: false };
+const S = { user: null, admin: false, miembro: false, personas: [], recetas: [], pendientes: [], menu: null, compra: null, salud: [], basicos: [], tiendas: {}, despensa: {}, consumos: [], supers: ['Lidl', 'Mercadona'], productosPack: {}, ausencias: [], fotos: {}, vt: 'todo', vista: 'lista', tab: 'hoy', week: mon(addD(hoyD, hoyD.getDay() === 6 || hoyD.getDay() === 0 ? 2 : 0)), loaded: false };
 const wid = () => ymd(S.week);
 
 function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2600) }
@@ -47,13 +47,15 @@ async function cargar(tabla) {
   if (tabla === 'basicos') { const { data } = await sb.from('basicos').select('*').order('n'); S.basicos = data || [] }
   if (tabla === 'despensa') { const { data } = await sb.from('despensa').select('*'); S.despensa = Object.fromEntries((data || []).map(x => [x.clave, x])) }
   if (tabla === 'consumos') { const { data } = await sb.from('consumos').select('*').gte('fecha', ymd(addD(new Date(), -7))); S.consumos = data || [] }
+  if (tabla === 'ausencias') { const { data } = await sb.from('ausencias').select('*').gte('fecha', ymd(addD(new Date(), -7))); S.ausencias = data || [] }
+  if (tabla === 'fotos') { const { data } = await sb.storage.from('fotos').list('', { limit: 50 }); const ns = (data || []).map(x => x.name).filter(n => n.endsWith('.jpg')); S.fotos = {}; if (ns.length) { const { data: u } = await sb.storage.from('fotos').createSignedUrls(ns, 86400); (u || []).forEach(x => { if (x.signedUrl) S.fotos[x.path] = x.signedUrl }) } }
   if (tabla === 'supers') { const { data } = await sb.from('supermercados').select('nombre').order('orden'); if (data) S.supers = data.map(x => x.nombre) }
   if (tabla === 'productos') { const { data } = await sb.from('productos').select('clave,pack_q,pack_u').not('clave', 'is', null); S.productosPack = Object.fromEntries((data || []).filter(x => x.pack_q).map(x => [x.clave, [+x.pack_q, x.pack_u]])) }
   if (tabla === 'tiendas') { const { data } = await sb.from('tiendas').select('*'); S.tiendas = Object.fromEntries((data || []).map(x => [x.clave, x.tienda])) }
   if (tabla === 'salud' && S.admin) { const { data } = await sb.from('salud').select('*').order('fecha', { ascending: false }).limit(120); S.salud = data || [] }
 }
 async function cargarTodo() {
-  await Promise.all(['personas', 'recetas', 'pendientes', 'menus', 'compras', 'salud', 'basicos', 'tiendas', 'despensa', 'consumos', 'supers', 'productos'].map(cargar));
+  await Promise.all(['personas', 'recetas', 'pendientes', 'menus', 'compras', 'salud', 'basicos', 'tiendas', 'despensa', 'consumos', 'supers', 'productos', 'ausencias', 'fotos'].map(cargar));
   S.loaded = true; render();
 }
 async function cambiarSemana(n) { S.week = addD(S.week, n); S.menu = null; S.compra = null; render(); await Promise.all([cargar('menus'), cargar('compras')]); render() }
@@ -103,8 +105,8 @@ function enCasa(n) {
   return { q: Math.max(0, +d.q - consumoSem(k) * dias / 7), u: d.u };
 }
 const noCome = (p, r) => !!evita(p, r);
-function sumarReceta(map, r) {
-  const PP = activos().filter(p => !noCome(p, r));
+function sumarReceta(map, r, f, m) {
+  const PP = (f ? comen(f, m) : activos()).filter(p => !noCome(p, r));
   for (const g of r.ingredientes || []) {
     const revisar = !(+g.g > 0) || g.u === 'cda' || g.u === 'diente' || !g.u;
     const k = clave(g.n) + '|' + (revisar ? '-' : g.u);
@@ -122,7 +124,7 @@ function calcCompra(menus) {
     for (const m of ['comida', 'cena']) {
       const r = R(d[m]); if (!r) continue;
       if (f === hoy && !comidaHecha(f, m)) continue;
-      if (f >= ini && f <= ymd(addD(S.week, 6))) sumarReceta(need, r); else if (f < ini) sumarReceta(antes, r);
+      if (f >= ini && f <= ymd(addD(S.week, 6))) sumarReceta(need, r, f, m); else if (f < ini) sumarReceta(antes, r, f, m);
     }
   });
   const out = [];
@@ -210,7 +212,8 @@ function vHoy() {
   const tarjeta = (m, id) => {
     const mm = m === 'Cena' ? 'cena' : 'comida', r = R(id), cls = m === 'Cena' ? ' cena' : '';
     if (!r) return `<section class="comida-hoy${cls}"><p class="momento">${m}</p><h3>Sin plato</h3></section>`;
-    return `<section class="comida-hoy${cls}"><p class="momento">${m}${r.tiempo ? ' · ' + esc(r.tiempo) + ' min' : ''}</p><h3>${esc(r.nombre)}</h3>${avisos(r, true)}
+    const quien = comen(ymd(new Date()), mm), fuera = activos().filter(p => !quien.includes(p));
+    return `<section class="comida-hoy${cls}"><p class="momento">${m}${r.tiempo ? ' · ' + esc(r.tiempo) + ' min' : ''}</p><h3>${esc(r.nombre)}</h3>${fuera.length ? `<p class="note" style="margin-top:4px">Sois ${quien.length}: ${esc(fuera.map(p => p.nombre).join(' y '))} ${fuera.length > 1 ? 'no están' : 'no está'}</p>` : ''}${avisos(r, true)}
     <div class="acts"><button class="btn p" data-r="${esc(r.id)}" data-modo="trad">${ICON.libro}Receta</button><button class="btn v" data-r="${esc(r.id)}" data-modo="tm">${ICON.olla}Thermomix</button></div>
     ${comidaHecha(ymd(new Date()), mm) ? `<button class="enlace" data-hecho="${mm}|0">Hoy no lo vamos a hacer</button>` : `<p class="aviso">No se descuenta de la despensa. <button class="enlace" data-hecho="${mm}|1">Sí lo hacemos</button></p>`}</section>`;
   };
@@ -598,7 +601,7 @@ function verReceta(id) {
 }
 
 /* modo cocina: un paso cada vez, letra grande y pantalla siempre encendida */
-let lock = null;
+let lock = null, salirCocina = null;
 async function cocinar(r, steps) {
   let n = 0; const box = $('#cocina');
   try { if ('wakeLock' in navigator) lock = await navigator.wakeLock.request('screen') } catch (_) { lock = null }
@@ -610,7 +613,9 @@ async function cocinar(r, steps) {
     $('#sig').onclick = () => { if (n < steps.length - 1) { n++; draw() } else salir() };
     $('#salirc').onclick = salir;
   };
-  const salir = () => { box.hidden = true; box.innerHTML = ''; try { lock && lock.release() } catch (_) { } lock = null };
+  const cerrar = () => { box.hidden = true; box.innerHTML = ''; try { lock && lock.release() } catch (_) { } lock = null; salirCocina = null };
+  const salir = () => { cerrar(); if (history.state?.cocina) { saltarPop++; history.back() } };
+  salirCocina = cerrar; history.pushState({ cocina: 1 }, '');
   box.hidden = false; draw();
 }
 
@@ -638,20 +643,73 @@ function nuevaReceta() {
 
 /* ---------- casa ---------- */
 function vCasa() {
-  return `<h2 class="titulo">Quién come en casa</h2><p class="sub">La ración de hidrato (pan, arroz, pasta, patata, legumbre) y de proteína se multiplica por el factor de cada uno. 1 es una ración normal.</p>` +
-    S.personas.map(p => `<form class="persona" data-p="${esc(p.id)}"><h3><span class="ini">${esc((p.nombre || '?').slice(0, 1))}</span>${esc(p.nombre)}</h3><div class="grid">
-  <label>Nombre<input type="text" name="nombre" value="${esc(p.nombre)}"></label><label>Peso (kg)<input type="number" step="0.1" name="peso" value="${esc(p.peso ?? '')}"></label>
-  <label>Factor hidrato<input type="number" step="0.05" name="fh" value="${esc(p.fh ?? 1)}"></label><label>Factor proteína<input type="number" step="0.05" name="fp" value="${esc(p.fp ?? 1)}"></label></div>
-  <label style="margin-top:10px">No le gusta (separado por comas)<input type="text" name="evita" value="${esc(p.evita || '')}"></label>
-  <label style="margin-top:10px">Salud y notas<input type="text" name="patologias" value="${esc(p.patologias || '')}"></label>
-  <div style="display:flex;align-items:center;gap:10px;margin-top:8px"><label class="check" style="flex:1"><input type="checkbox" name="activo"${p.activo !== false ? ' checked' : ''}>Come en casa esta semana</label><button class="btn p s">Guardar</button></div></form>`).join('') +
-    (S.admin ? `<div class="bloque"><h3>Quién puede entrar</h3><p class="note" style="margin-top:4px">Su cuenta de Google. Además hay que añadirla en Google Cloud: pídeselo a Claude.</p><div id="miembros" style="margin-top:10px"></div><form id="addm"><div class="grid"><input type="text" id="mn" placeholder="Nombre"><input type="text" id="me" placeholder="correo@gmail.com"></div><button class="btn p s" style="margin-top:10px">Añadir</button></form></div>` : '') +
-    `<div class="acts"><button class="btn s" id="salir">Cerrar sesión</button></div>`;
+  const hoy = new Date(), prox = [...Array(7)].map((_, i) => addD(hoy, i));
+  const tono = i => ['verde', 'cobalto', 'granada', 'ocre'][i % 4];
+  const resumen = p => { const f = prox.map(d => { const e = estadoDia(p.id, ymd(d)); return e ? `${DIAS[(d.getDay() + 6) % 7].slice(0, 3).toLowerCase()}${e === 'dia' ? '' : e === 'comida' ? ' (comida)' : ' (cena)'}` : '' }).filter(Boolean); return p.activo === false ? 'No vive en casa' : f.length ? 'Fuera: ' + f.join(', ') : 'Come en casa toda la semana' };
+  const fam = S.fotos['familia.jpg'];
+  return `<div class="familia${fam ? ' con' : ''}">${fam ? `<img src="${esc(fam)}" alt="Foto de la familia">` : `<div class="sin">${S.personas.map((p, i) => `<span class="av ${tono(i)}">${esc((p.nombre || '?')[0])}</span>`).join('')}</div>`}<label class="foto-btn">${fam ? 'Cambiar foto' : 'Poner foto de familia'}<input type="file" accept="image/*" data-foto="familia" hidden></label></div>
+  <h2 class="titulo">Quién come en casa</h2><p class="sub">Toca a cada uno para ver lo que no le gusta, su salud y marcar los días que no come o no cena en casa.</p>
+  <div class="caras">${S.personas.map((p, i) => { const f = S.fotos[p.id + '.jpg']; return `<button class="cara" data-persona="${esc(p.id)}">${f ? `<img src="${esc(f)}" alt="">` : `<span class="av ${tono(i)}">${esc((p.nombre || '?')[0])}</span>`}<b>${esc(p.nombre)}</b><small>${esc(resumen(p))}</small></button>` }).join('')}</div>
+  ${S.admin ? `<details class="bloque"><summary><b>Quién puede entrar</b></summary><p class="note" style="margin-top:8px">Su cuenta de Google. Además hay que añadirla en Google Cloud: pídeselo a Claude.</p><div id="miembros" style="margin-top:10px"></div><form id="addm"><div class="grid"><input type="text" id="mn" placeholder="Nombre"><input type="text" id="me" placeholder="correo@gmail.com"></div><button class="btn p s" style="margin-top:10px">Añadir</button></form></details>` : ''}
+  <div class="acts"><button class="btn s" id="salir">Cerrar sesión</button></div>`;
 }
 async function pintarMiembros() {
   const box = $('#miembros'); if (!box) return;
   const { data } = await sb.from('miembros').select('*').order('creado');
   box.innerHTML = (data || []).map(m => `<p style="margin:4px 0"><b>${esc(m.nombre)}</b> <span class="note">${esc(m.email)}${m.rol === 'admin' ? ' · administra' : ''}</span></p>`).join('');
+}
+/* ausencias: qué come cada uno */
+function estadoDia(id, f) { const c = S.ausencias.some(a => a.persona === id && a.fecha === f && a.momento === 'comida'), n = S.ausencias.some(a => a.persona === id && a.fecha === f && a.momento === 'cena'); return c && n ? 'dia' : c ? 'comida' : n ? 'cena' : '' }
+const ausente = (id, f, m) => S.ausencias.some(a => a.persona === id && a.fecha === f && a.momento === m);
+const comen = (f, m) => activos().filter(p => !ausente(p.id, f, m));
+const SIG = { '': 'comida', comida: 'cena', cena: 'dia', dia: '' };
+async function cambiarDia(id, f) {
+  const sig = SIG[estadoDia(id, f)], quiero = sig === 'dia' ? ['comida', 'cena'] : sig ? [sig] : [];
+  S.ausencias = S.ausencias.filter(a => !(a.persona === id && a.fecha === f)).concat(quiero.map(m => ({ persona: id, fecha: f, momento: m })));
+  pintarCal(id);
+  const { error: e1 } = await sb.from('ausencias').delete().eq('persona', id).eq('fecha', f);
+  const { error: e2 } = quiero.length ? await sb.from('ausencias').insert(quiero.map(m => ({ persona: id, fecha: f, momento: m }))) : { error: null };
+  if (e1 || e2) { toast('No se pudo guardar. Prueba otra vez.'); await cargar('ausencias'); pintarCal(id) }
+}
+let calIni = null;
+function pintarCal(id) {
+  const box = $('#cal'); if (!box) return;
+  const hoy = ymd(new Date()), ini = calIni || mon(new Date()), dias = [...Array(28)].map((_, i) => addD(ini, i));
+  box.innerHTML = `<div class="cal-cab"><button type="button" class="icon" data-calmov="-28" aria-label="Semanas anteriores"${ymd(ini) <= ymd(mon(new Date())) ? ' disabled' : ''}>‹</button><b>${esc(dias[0].toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }))} – ${esc(dias[27].toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }))}</b><button type="button" class="icon" data-calmov="28" aria-label="Semanas siguientes">›</button></div>
+  <div class="cal">${['L', 'M', 'X', 'J', 'V', 'S', 'D'].map(d => `<span class="dn">${d}</span>`).join('')}${dias.map(d => { const f = ymd(d), e = estadoDia(id, f), pas = f < hoy; return `<button type="button" class="dia-c e-${e || 'casa'}${f === hoy ? ' hoy' : ''}" data-cal="${f}"${pas ? ' disabled' : ''} aria-label="${esc(d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }))}: ${{ '': 'come y cena en casa', comida: 'no come en casa', cena: 'no cena en casa', dia: 'fuera todo el día' }[e]}"><span>${d.getDate()}</span></button>` }).join('')}</div>
+  <div class="leyenda"><span><i class="e-casa"></i>En casa</span><span><i class="e-comida"></i>No come</span><span><i class="e-cena"></i>No cena</span><span><i class="e-dia"></i>Fuera todo el día</span></div>`;
+  box.onclick = e => { const m = e.target.closest('[data-calmov]'); if (m) { calIni = addD(calIni || mon(new Date()), +m.dataset.calmov); return pintarCal(id) } const b = e.target.closest('[data-cal]'); if (b) cambiarDia(id, b.dataset.cal) };
+}
+function verPersona(id) {
+  const p = P(id); if (!p) return; calIni = null;
+  const i = S.personas.indexOf(p), f = S.fotos[p.id + '.jpg'];
+  openS(`<div class="perfil">${f ? `<img src="${esc(f)}" alt="">` : `<span class="av ${['verde', 'cobalto', 'granada', 'ocre'][i % 4]}">${esc((p.nombre || '?')[0])}</span>`}<div><h2>${esc(p.nombre)}</h2><label class="enlace">${f ? 'Cambiar foto' : 'Poner foto'}<input type="file" accept="image/*" data-foto="${esc(p.id)}" hidden></label></div></div>
+  <div class="sec"><span>Días fuera de casa</span></div><p class="note">Toca un día para cambiarlo: no come → no cena → fuera todo el día → en casa. La lista de la compra y lo que se gasta en casa lo tienen en cuenta.</p>
+  <div id="cal" class="bloque" style="margin-top:8px"></div>
+  <form id="fp" data-p="${esc(p.id)}"><div class="sec"><span>Gustos y salud</span></div>
+  <label>No le gusta (separado por comas)<input type="text" name="evita" value="${esc(p.evita || '')}" placeholder="Ej.: paella, coliflor"></label>
+  <label style="margin-top:10px">Salud y notas<textarea name="patologias" placeholder="Enfermedades, alergias, indicaciones del médico…">${esc(p.patologias || '')}</textarea></label>
+  ${S.admin ? `<details class="ajustes"><summary>Ajustes de ración</summary><p class="note" style="margin:8px 0">Solo los ve Alejandro. 1 es una ración normal; 0,8 es un 20 % menos.</p><div class="grid"><label>Hidratos<input type="number" step="0.05" name="fh" value="${esc(p.fh ?? 1)}"></label><label>Proteína<input type="number" step="0.05" name="fp" value="${esc(p.fp ?? 1)}"></label><label>Peso (kg)<input type="number" step="0.1" name="peso" value="${esc(p.peso ?? '')}"></label><label>Nombre<input type="text" name="nombre" value="${esc(p.nombre)}"></label></div><label class="check"><input type="checkbox" name="activo"${p.activo !== false ? ' checked' : ''}>Vive y come en casa</label></details>` : ''}
+  <div class="acts" style="margin-top:14px"><button class="btn p">Guardar</button><button type="button" class="btn" data-close>Cerrar</button></div></form>`);
+  pintarCal(id);
+  $('#fp').onsubmit = async e => {
+    e.preventDefault(); const fd = new FormData(e.target);
+    const body = { evita: fd.get('evita') || '', patologias: fd.get('patologias') || '', actualizado: new Date().toISOString() };
+    if (S.admin) Object.assign(body, { nombre: fd.get('nombre') || p.nombre, peso: fd.get('peso') ? +fd.get('peso') : null, fh: +fd.get('fh') || 1, fp: +fd.get('fp') || 1, activo: fd.get('activo') === 'on' });
+    if (await guardar(sb.from('personas').update(body).eq('id', p.id), 'Guardado')) { closeS(); await cargar('personas'); render() }
+  };
+}
+/* fotos: se reducen en el móvil antes de subirlas */
+async function subirFoto(nombre, file) {
+  try {
+    const img = await createImageBitmap(file), lado = nombre === 'familia' ? 1400 : 600, k = Math.min(1, lado / Math.max(img.width, img.height));
+    const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .85));
+    toast('Subiendo foto…');
+    const { error } = await sb.storage.from('fotos').upload(nombre + '.jpg', blob, { upsert: true, contentType: 'image/jpeg', cacheControl: '60' });
+    if (error) throw error;
+    await cargar('fotos'); render(); if (!$('#sheet').hidden && nombre !== 'familia') verPersona(nombre); toast('Foto guardada');
+  } catch (err) { console.error(err); toast('No se pudo subir la foto') }
 }
 
 /* ---------- salud ---------- */
@@ -700,8 +758,19 @@ function render() {
   if (S.tab === 'casa') pintarMiembros();
   if (S.tab === 'compra' && S.vista === 'casa') prepDespensa();
 }
-function openS(h) { $('#panel').innerHTML = h; $('#sheet').hidden = false; $('#panel').scrollTop = 0 }
-function closeS() { pararCam(); $('#sheet').hidden = true; $('#panel').onclick = $('#panel').onchange = null }
+let saltarPop = 0;
+function openS(h) {
+  if ($('#sheet').hidden) history.pushState({ hoja: 1 }, '');
+  $('#panel').onclick = $('#panel').onchange = null;
+  $('#panel').innerHTML = `<button type="button" class="cerrar-h icon" data-close aria-label="Cerrar">${ICON.cerrar}</button>` + h; $('#sheet').hidden = false; $('#panel').scrollTop = 0;
+}
+function ocultarS() { pararCam(); $('#sheet').hidden = true; $('#panel').onclick = $('#panel').onchange = null; $('#panel').innerHTML = '' }
+function closeS() { if ($('#sheet').hidden) return; ocultarS(); if (history.state?.hoja) { saltarPop++; history.back() } }
+window.addEventListener('popstate', () => {
+  if (saltarPop) { saltarPop--; return }
+  if (!$('#cocina').hidden) return salirCocina?.();
+  if (!$('#sheet').hidden) ocultarS();
+});
 $('#sheet').onclick = e => { if (e.target.id === 'sheet' || e.target.closest('[data-close]')) closeS() };
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeS() });
 $('#tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; S.tab = b.dataset.t; history.replaceState(null, '', '#' + S.tab); render(); window.scrollTo(0, 0) };
@@ -714,6 +783,7 @@ $('#view').addEventListener('click', async e => {
   if (t.dataset && t.dataset.f !== undefined) { filtro = t.dataset.f; render(); return }
   if (t.dataset && t.dataset.vt !== undefined) { S.vt = t.dataset.vt; render(); return }
   if (t.dataset && t.dataset.ti !== undefined) return elegirTienda(+t.dataset.ti);
+  const pe = t.closest && t.closest('[data-persona]'); if (pe) return verPersona(pe.dataset.persona);
   if (t.id === 'esc') return escaner();
   if (t.id === 'tic') return ticket();
   if (t.dataset && t.dataset.vista) { S.vista = t.dataset.vista; render(); return }
@@ -734,6 +804,7 @@ $('#view').addEventListener('click', async e => {
 $('#view').addEventListener('input', e => {
   if (e.target.id === 'busca') { busca = e.target.value; const pos = e.target.selectionStart; render(); const b = $('#busca'); b.focus(); b.setSelectionRange(pos, pos) }
 });
+document.addEventListener('change', e => { const fi = e.target.closest && e.target.closest('[data-foto]'); if (fi && fi.files[0]) subirFoto(fi.dataset.foto, fi.files[0]) });
 $('#view').addEventListener('change', async e => {
   const c = e.target.closest('[data-ck]'); if (!c) return;
   const i = +c.dataset.ck, x = S.compra.items[i];
@@ -746,11 +817,6 @@ $('#view').addEventListener('submit', async e => {
   if (f.id === 'addm') {
     const nombre = $('#mn').value.trim(), email = $('#me').value.trim().toLowerCase(); if (!nombre || !email.includes('@')) return toast('Escribe nombre y correo');
     if (await guardar(sb.from('miembros').insert({ nombre, email, rol: 'familia' }), 'Añadido')) render(); return;
-  }
-  if (f.dataset.p) {
-    const fd = new FormData(f), p = P(f.dataset.p);
-    const body = { nombre: fd.get('nombre') || p.nombre, peso: fd.get('peso') ? +fd.get('peso') : null, fh: +fd.get('fh') || 1, fp: +fd.get('fp') || 1, evita: fd.get('evita') || '', patologias: fd.get('patologias') || '', activo: fd.get('activo') === 'on', actualizado: new Date().toISOString() };
-    if (await guardar(sb.from('personas').update(body).eq('id', p.id), 'Guardado')) { await cargar('personas'); render() } return;
   }
   if (f.id === 'fs') {
     const fd = new FormData(f), fecha = ymd(new Date()), prev = S.salud.find(x => x.fecha === fecha) || {};
@@ -780,6 +846,7 @@ async function entrar(session) {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'menus' }, async () => { await cargar('menus'); if (S.tab === 'menu' || S.tab === 'hoy') render() })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'recetas' }, async () => { await cargar('recetas'); render() })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'tiendas' }, async () => { await cargar('tiendas'); if (S.tab === 'compra') render() })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'ausencias' }, async () => { await cargar('ausencias'); if (S.tab === 'casa' || S.tab === 'hoy') render() })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'supermercados' }, async () => { await cargar('supers'); if (S.tab === 'compra') render() })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'despensa' }, async () => { await cargar('despensa'); if (S.tab === 'compra' && S.vista === 'casa') render() })
     .on('postgres_changes', { event: '*', schema: 'public', table: 'basicos' }, async () => { await cargar('basicos') })
