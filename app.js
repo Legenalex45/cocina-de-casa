@@ -27,7 +27,8 @@ function fmtQ(q, u) {
   if (u === 'g') return q >= 1000 ? (Math.round(q / 100) / 10).toLocaleString('es-ES') + ' kg' : Math.round(q / 10) * 10 + ' g';
   if (u === 'ml') return q >= 1000 ? (Math.round(q / 100) / 10).toLocaleString('es-ES') + ' l' : Math.round(q / 10) * 10 + ' ml';
   if (u === 'ud') { const n = Math.ceil(q); return n + (n === 1 ? ' ud' : ' uds') }
-  return (Math.round(q * 10) / 10).toLocaleString('es-ES') + ' ' + u;
+  const n = ['brick', 'garrafa', 'paquete', 'bote', 'barra', 'docena'].includes(u) && q >= 1 ? Math.round(q) : Math.round(q * 10) / 10, pl = { brick: 'bricks', garrafa: 'garrafas', paquete: 'paquetes', bote: 'botes', barra: 'barras', docena: 'docenas' };
+  return n.toLocaleString('es-ES') + ' ' + (n !== 1 && pl[u] ? pl[u] : u);
 }
 async function guardar(promise, ok) {
   const { error } = await promise;
@@ -132,7 +133,7 @@ function calcCompra(menus) {
   }
   const dias = Math.max(1, (addD(S.week, 7) - new Date()) / 864e5);
   for (const b of S.basicos.filter(b => b.activo)) {
-    const [cq, cu] = base(b.q, b.u), c = enCasa(b.n), casa = c ? c.q : 0, falta = cq * dias / 7 - casa;
+    const [cq, cu] = base(b.q, b.u), c = enCasa(b.n), casa = c ? c.q : 0, falta = cq ? cq * dias / 7 - casa : (casa > 0 ? 0 : 1);
     if (falta <= 0.05 * cq) continue;
     const q = cu === 'g' || cu === 'ml' ? Math.ceil(falta / 100) * 100 : Math.ceil(falta);
     out.push({ k: 'b|' + clave(b.n), n: b.n, u: cu, q, casa, sec: b.momento === 'casa' ? (b.sec || 'Despensa') : 'Desayuno y merienda', ok: false });
@@ -269,7 +270,7 @@ async function cambiarTienda(i) {
   const ok = await guardar(sig ? sb.from('tiendas').upsert({ clave: k, tienda: sig }) : sb.from('tiendas').delete().eq('clave', k));
   if (!ok) { if (ant) S.tiendas[k] = ant; else delete S.tiendas[k]; render() }
 }
-const UNI = ['g', 'kg', 'ml', 'l', 'ud', 'paquete', 'bote', 'barra'];
+const UNI = ['kg', 'g', 'l', 'ml', 'ud', 'brick', 'garrafa', 'paquete', 'bote', 'barra', 'docena'];
 function selUnidad(id, u) { return `<select id="${id}">${UNI.map(x => `<option${x === u ? ' selected' : ''}>${x}</option>`).join('')}</select>` }
 function verMas(q, u) { if (u === 'g' && q >= 1000) return [q / 1000, 'kg']; if (u === 'ml' && q >= 1000) return [q / 1000, 'l']; return [Math.round(q * 10) / 10, u || 'ud'] }
 // ¿cuánto se ha comprado de verdad?
@@ -283,18 +284,50 @@ function cantidad(i) {
 }
 
 /* lo que hay en casa */
+const FAM = u => u === 'g' || u === 'kg' ? ['kg', 'g'] : u === 'ml' || u === 'l' ? ['l', 'ml'] : [u || 'ud'];
+// todos los productos conocidos (recetas y desayunos/meriendas) con su sección y su unidad
+function catalogo() {
+  const c = new Map();
+  for (const r of S.recetas) for (const g of r.ingredientes || []) { const k = clave(g.n); if (!c.has(k)) c.set(k, { n: g.n, sec: g.sec || 'Despensa', u: g.u === 'g' || g.u === 'ml' ? g.u : 'ud' }) }
+  for (const b of S.basicos) c.set(clave(b.n), { n: b.n, sec: b.sec || 'Despensa', u: base(1, b.u)[1] });
+  return c;
+}
+const ordenSec = s => { const i = SECS.indexOf(s); return i < 0 ? 99 : i };
 function vDespensa() {
-  const l = Object.entries(S.despensa).map(([k, d]) => ({ k, ...d, est: enCasa(d.n), sem: consumoSem(k) })).filter(d => d.est.q > 0.01).sort((a, b) => a.n.localeCompare(b.n, 'es'));
-  return `<p class="note" style="margin-bottom:12px">Se suma al comprar y se resta solo cuando se cocina cada plato del menú. Los desayunos y meriendas se van gastando según lo que se toma a la semana.</p>
-  ${l.length ? `<div class="lista">${l.map(d => `<div class="item"><span class="n">${esc(d.n)}${d.sem ? `<small>se gastan unos ${esc(fmtQ(d.sem, d.u))} a la semana</small>` : ''}</span><button class="q" data-dq="${esc(d.k)}" aria-label="Hay ${esc(fmtQ(d.est.q, d.u))} de ${esc(d.n)}. Toca para cambiar">${esc(fmtQ(d.est.q, d.u))}</button><button class="ti" data-d0="${esc(d.k)}">Se acabó</button></div>`).join('')}</div>` : '<div class="vacio"><h3>Aún no hay nada apuntado</h3><p>Se llena sola al marcar la compra. También puedes apuntar lo que ya tenéis.</p></div>'}
-  <form id="fd" class="bloque" style="margin-top:16px"><h3>Apuntar lo que hay</h3><input type="text" id="dn" placeholder="Ej.: arroz" style="margin-top:8px" list="dl"><datalist id="dl">${[...new Set(S.recetas.flatMap(r => (r.ingredientes || []).map(g => g.n)).concat(S.basicos.map(b => b.n)))].sort((a, b) => a.localeCompare(b, 'es')).map(n => `<option value="${esc(n)}">`).join('')}</datalist>
-  <div class="grid"><label>Cantidad<input type="number" step="any" min="0" inputmode="decimal" id="dq" value="1"></label><label>Unidad${selUnidad('du', 'kg')}</label></div><button class="btn p ancho" style="margin-top:12px">Guardar</button></form>`;
+  const cat = catalogo();
+  const l = Object.entries(S.despensa).map(([k, d]) => ({ k, ...d, est: enCasa(d.n), sem: consumoSem(k), sec: cat.get(k)?.sec || 'Otros' })).filter(d => d.est.q > 0.01)
+    .sort((a, b) => ordenSec(a.sec) - ordenSec(b.sec) || a.n.localeCompare(b.n, 'es'));
+  let sec = '', h = '';
+  for (const d of l) {
+    if (d.sec !== sec) { if (sec) h += '</div>'; sec = d.sec; h += `<div class="sec"><span>${esc(sec)}</span></div><div class="lista">` }
+    const cuenta = d.u !== 'g' && d.u !== 'ml';
+    h += `<div class="item"><span class="n">${esc(d.n)}${d.sem ? `<small>se gastan unos ${esc(fmtQ(d.sem, d.u))} a la semana</small>` : ''}</span><button class="q" data-dq="${esc(d.k)}" aria-label="Hay ${esc(fmtQ(d.est.q, d.u))} de ${esc(d.n)}. Toca para cambiar">${esc(fmtQ(d.est.q, d.u))}</button>${cuenta ? `<button class="ti" data-dm="${esc(d.k)}" aria-label="Gastado uno de ${esc(d.n)}">−1</button>` : `<button class="ti" data-d0="${esc(d.k)}">Se acabó</button>`}</div>`;
+  }
+  if (sec) h += '</div>';
+  const grupos = new Map(); [...cat.values()].sort((a, b) => ordenSec(a.sec) - ordenSec(b.sec) || a.n.localeCompare(b.n, 'es')).forEach(x => { if (!grupos.has(x.sec)) grupos.set(x.sec, []); grupos.get(x.sec).push(x) });
+  return `<p class="note" style="margin-bottom:12px">Se suma al comprar y se resta al cocinar cada plato del menú. Leche, tostadas y demás se van gastando según lo que se toma a la semana. Lo que se cuenta por unidades (garrafas, bricks…) se descuenta con «−1».</p>
+  ${l.length ? h : '<div class="vacio"><h3>Aún no hay nada apuntado</h3><p>Se llena sola al marcar la compra. También puedes apuntar lo que ya tenéis.</p></div>'}
+  <form id="fd" class="bloque" style="margin-top:16px"><h3>Apuntar lo que hay</h3>
+  <label style="margin-top:8px">Producto<select id="dsel"><option value="">Elige un producto…</option>${[...grupos].map(([s, xs]) => `<optgroup label="${esc(s)}">${xs.map(x => `<option value="${esc(clave(x.n))}">${esc(x.n)}</option>`).join('')}</optgroup>`).join('')}<option value="+">Otro (escribirlo)</option></select></label>
+  <input type="text" id="dn" placeholder="Nombre del producto" style="margin-top:8px" hidden>
+  <div class="grid"><label>Cantidad<input type="number" step="any" min="0" inputmode="decimal" id="dq" value="1"></label><label>Unidad<select id="du">${UNI.map(x => `<option>${x}</option>`).join('')}</select></label></div><button class="btn p ancho" style="margin-top:12px">Guardar</button></form>`;
+}
+function prepDespensa() {
+  const s = $('#dsel'); if (!s) return;
+  s.onchange = () => {
+    const cat = catalogo(), x = cat.get(s.value); $('#dn').hidden = s.value !== '+';
+    if (s.value === '+') { $('#du').innerHTML = UNI.map(u => `<option>${u}</option>`).join(''); $('#dn').focus(); return }
+    if (!x) return; const us = FAM(x.u), d = S.despensa[s.value];
+    $('#du').innerHTML = us.map(u => `<option>${u}</option>`).join('');
+    if (d) { const [q, u] = verMas(enCasa(d.n).q, d.u); $('#dq').value = q; $('#du').value = us.includes(u) ? u : us[0] }
+  };
 }
 function editarDespensa(k) {
-  const d = S.despensa[k]; if (!d) return; const [q, u] = verMas(enCasa(d.n).q, d.u);
-  openS(`<h2>${esc(d.n)}</h2><p class="sub" style="margin-top:6px">¿Cuánto queda en casa?</p><div class="grid"><label>Cantidad<input type="number" step="any" min="0" inputmode="decimal" id="eq" value="${esc(q)}"></label><label>Unidad${selUnidad('eu', u)}</label></div><div class="acts" style="margin-top:16px"><button class="btn p" id="eok">Guardar</button><button class="btn" data-close>Cancelar</button></div>`);
+  const d = S.despensa[k]; if (!d) return; const [q, u] = verMas(enCasa(d.n).q, d.u), us = FAM(d.u);
+  openS(`<h2>${esc(d.n)}</h2><p class="sub" style="margin-top:6px">¿Cuánto queda en casa?</p><div class="grid"><label>Cantidad<input type="number" step="any" min="0" inputmode="decimal" id="eq" value="${esc(q)}"></label><label>Unidad<select id="eu">${us.map(x => `<option${x === u ? ' selected' : ''}>${x}</option>`).join('')}</select></label></div><div class="acts" style="margin-top:16px"><button class="btn p" id="eok">Guardar</button><button class="btn g" id="e0">Se acabó</button><button class="btn" data-close>Cancelar</button></div>`);
   $('#eq').select();
   $('#eok').onclick = async () => { const [b, bu] = base($('#eq').value, $('#eu').value); closeS(); if (await despensaFijar(d.n, bu, b)) { await cargar('despensa'); render(); toast('Guardado') } };
+  $('#e0').onclick = async () => { closeS(); if (await despensaFijar(d.n, d.u, 0)) { await cargar('despensa'); render(); toast(d.n + ': se acabó') } };
 }
 
 /* desayunos, meriendas y básicos de casa */
@@ -308,7 +341,7 @@ function basicos() {
   openS(`<h2>Desayunos y meriendas</h2><p class="sub" style="margin-top:6px">Pon cuánto se gasta en casa a la semana. Solo sale en la lista cuando no queda bastante: si comprasteis mucho en oferta, no vuelve a salir hasta que se vaya acabando.</p>
   <div id="lb"></div>
   <form id="fb" class="bloque" style="margin-top:16px"><h3>Añadir</h3><input type="text" id="bn" placeholder="Ej.: galletas María" style="margin-top:8px">
-  <div class="grid"><label>Se gasta a la semana<input type="number" step="any" min="0" id="bq" value="1"></label><label>Unidad<select id="bu"><option>ud</option><option>paquete</option><option>l</option><option>kg</option><option>g</option><option>barra</option><option>bote</option><option>docena</option></select></label></div>
+  <div class="grid"><label>Se gasta a la semana<input type="number" step="any" min="0" id="bq" value="1"></label><label>Unidad<select id="bu"><option>ud</option><option>brick</option><option>paquete</option><option>bote</option><option>barra</option><option>garrafa</option><option>docena</option><option>l</option><option>kg</option><option>g</option></select></label></div>
   <div class="filtros" id="bm" style="margin-top:10px"><button type="button" data-m="desayuno" aria-pressed="true">Desayuno</button><button type="button" data-m="merienda" aria-pressed="false">Merienda</button><button type="button" data-m="casa" aria-pressed="false">Casa</button></div>
   <button class="btn p ancho">Añadir</button></form>
   ${S.compra ? '<div class="acts" style="margin-top:14px"><button class="btn v ancho" id="bsync">Rehacer la lista de esta semana</button></div>' : ''}`);
@@ -575,6 +608,7 @@ function render() {
   $('#view').innerHTML = { hoy: vHoy, menu: vMenu, compra: vCompra, recetas: vRecetas, casa: vCasa, salud: vSalud }[S.tab]();
   if (S.tab === 'salud' && $('#fw')) { roW.disconnect(); roW.observe($('#fw')) }
   if (S.tab === 'casa') pintarMiembros();
+  if (S.tab === 'compra' && S.vista === 'casa') prepDespensa();
 }
 function openS(h) { $('#panel').innerHTML = h; $('#sheet').hidden = false; $('#panel').scrollTop = 0 }
 function closeS() { pararCam(); $('#sheet').hidden = true; $('#panel').onclick = $('#panel').onchange = null }
@@ -595,6 +629,7 @@ $('#view').addEventListener('click', async e => {
   if (t.dataset && t.dataset.vista) { S.vista = t.dataset.vista; render(); return }
   if (t.dataset && t.dataset.cq !== undefined) return cantidad(+t.dataset.cq);
   if (t.dataset && t.dataset.dq !== undefined) return editarDespensa(t.dataset.dq);
+  if (t.dataset && t.dataset.dm !== undefined) { const d = S.despensa[t.dataset.dm]; if (d) { await despensaMas(d.n, d.u, -1); await cargar('despensa'); render(); toast(d.n + ': una menos') } return }
   if (t.dataset && t.dataset.d0 !== undefined) { const d = S.despensa[t.dataset.d0]; if (d && await despensaFijar(d.n, d.u, 0)) { await cargar('despensa'); render(); toast(d.n + ': se acabó') } return }
   if (t.dataset && t.dataset.hecho !== undefined) { const [m, v] = t.dataset.hecho.split('|'), fecha = ymd(new Date()); const ok = v === '1' ? await guardar(sb.from('consumos').delete().eq('fecha', fecha).eq('momento', m)) : await guardar(sb.from('consumos').upsert({ fecha, momento: m, receta: (S.menu?.dias[(new Date().getDay() + 6) % 7] || {})[m] || null, hecho: false })); if (ok) { await cargar('consumos'); render() } return }
   if (t.id === 'bas') return basicos();
@@ -616,7 +651,7 @@ $('#view').addEventListener('change', async e => {
 $('#view').addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target;
   if (f.id === 'addit') { const n = $('#nit').value.trim(); if (!n) return; guardarItems([...S.compra.items.map(x => ({ ...x })), { k: 'extra|' + Date.now(), n, u: '', q: 0, sec: 'Revisar en casa', ok: false }]); return }
-  if (f.id === 'fd') { const n = $('#dn').value.trim(); if (!n) return toast('Escribe qué hay'); const [b, bu] = base($('#dq').value, $('#du').value); if (await despensaFijar(n, bu, b)) { await cargar('despensa'); render(); toast('Apuntado') } return }
+  if (f.id === 'fd') { const v = $('#dsel').value, n = v === '+' ? $('#dn').value.trim() : (catalogo().get(v)?.n || ''); if (!n) return toast('Elige un producto'); const [b, bu] = base($('#dq').value, $('#du').value); if (await despensaFijar(n, bu, b)) { await cargar('despensa'); render(); toast('Apuntado') } return }
   if (f.id === 'addm') {
     const nombre = $('#mn').value.trim(), email = $('#me').value.trim().toLowerCase(); if (!nombre || !email.includes('@')) return toast('Escribe nombre y correo');
     if (await guardar(sb.from('miembros').insert({ nombre, email, rol: 'familia' }), 'Añadido')) render(); return;
