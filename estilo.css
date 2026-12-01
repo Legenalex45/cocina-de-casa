@@ -274,3 +274,13 @@ td.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-num
 .aviso .enlace { padding: 0 0 0 6px; color: var(--cobalto); font-weight: 600 }
 label.btn { color: var(--sobre-color); font-size: 17px; cursor: pointer }
 pre.leido { white-space: pre-wrap; font-size: 13px; color: var(--suave); background: var(--plato); border-radius: 12px; padding: 12px; max-height: 240px; overflow: auto }
+.ti.t-0 { border: 0; background: var(--cobalto-fondo); color: var(--cobalto) }
+.ti.t-1 { border: 0; background: var(--verde-fondo); color: var(--verde) }
+.ti.t-2 { border: 0; background: var(--granada-fondo); color: var(--granada) }
+.ti.t-3 { border: 0; background: var(--linea); color: var(--tinta) }
+.ti { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.tk { background: var(--plato); border-radius: var(--r); box-shadow: var(--sombra); padding: 10px 14px 14px; margin-top: 10px }
+.tk.ya { opacity: .75 }
+.tk .lin { font-family: ui-monospace, monospace; font-size: 13px; color: var(--suave); word-break: break-word }
+.tk .grid { grid-template-columns: 1fr 110px; margin-top: 8px }
+.paso input[type=number] { -moz-appearance: textfield } .paso input::-webkit-inner-spin-button, .paso input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0 }
