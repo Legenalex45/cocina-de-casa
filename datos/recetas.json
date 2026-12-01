@@ -11,7 +11,7 @@
   "salud": "Sirve el chorizo aparte en la fuente: así cada uno se pone lo que le toca.",
   "ingredientes": [
    {
-    "n": "Lentejas pardinas",
+    "n": "Lentejas",
     "g": 70,
     "u": "g",
     "grupo": "hidrato",
@@ -67,7 +67,21 @@
     "sec": "Despensa"
    },
    {
-    "n": "Laurel, pimentón y sal",
+    "n": "Laurel",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Pimentón",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Sal",
     "g": 0,
     "u": "",
     "grupo": "otro",
@@ -145,7 +159,21 @@
     "sec": "Despensa"
    },
    {
-    "n": "Comino, pimentón y sal",
+    "n": "Comino",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Pimentón",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Sal",
     "g": 0,
     "u": "",
     "grupo": "otro",
@@ -216,7 +244,14 @@
     "sec": "Despensa"
    },
    {
-    "n": "Sal y perejil",
+    "n": "Sal",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Perejil",
     "g": 0,
     "u": "",
     "grupo": "otro",
@@ -365,7 +400,7 @@
     "sec": "Frutería"
    },
    {
-    "n": "Aceite de girasol para freír",
+    "n": "Aceite de oliva virgen extra",
     "g": 1,
     "u": "cda",
     "grupo": "grasa",
@@ -389,7 +424,7 @@
   "tradicional": [
    "Seca bien el bacalao y córtalo en trozos.",
    "Pásalo por harina y huevo batido.",
-   "Fríelo en aceite bien caliente 3 minutos por cada lado y escúrrelo.",
+   "Fríelo en aceite de oliva bien caliente 3 minutos por cada lado y escúrrelo.",
    "Acompáñalo con tomate en rodajas aliñado."
   ],
   "thermomix": [
@@ -443,7 +478,14 @@
     "sec": "Despensa"
    },
    {
-    "n": "Sal y perejil",
+    "n": "Sal",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Perejil",
     "g": 0,
     "u": "",
     "grupo": "otro",
@@ -515,7 +557,14 @@
     "sec": "Frutería"
    },
    {
-    "n": "Sal y perejil",
+    "n": "Sal",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Perejil",
     "g": 0,
     "u": "",
     "grupo": "otro",
@@ -579,7 +628,7 @@
     "sec": "Despensa"
    },
    {
-    "n": "Guindilla (opcional) y sal",
+    "n": "Sal",
     "g": 0,
     "u": "",
     "grupo": "otro",
@@ -705,7 +754,14 @@
     "sec": "Despensa"
    },
    {
-    "n": "Sal y orégano",
+    "n": "Sal",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Orégano",
     "g": 0,
     "u": "",
     "grupo": "otro",
@@ -804,7 +860,14 @@
     "sec": "Frutería"
    },
    {
-    "n": "Sal y perejil",
+    "n": "Sal",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Perejil",
     "g": 0,
     "u": "",
     "grupo": "otro",
@@ -867,7 +930,14 @@
     "sec": "Despensa"
    },
    {
-    "n": "Sal y pimienta",
+    "n": "Sal",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Pimienta",
     "g": 0,
     "u": "",
     "grupo": "otro",
@@ -1048,7 +1118,14 @@
     "sec": "Despensa"
    },
    {
-    "n": "Sal y perejil",
+    "n": "Sal",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Perejil",
     "g": 0,
     "u": "",
     "grupo": "otro",
@@ -1190,7 +1267,21 @@
     "sec": "Despensa"
    },
    {
-    "n": "Pimentón, ajo en polvo y sal",
+    "n": "Pimentón",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Ajo en polvo",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Sal",
     "g": 0,
     "u": "",
     "grupo": "otro",
@@ -1430,7 +1521,7 @@
     "sec": "Despensa"
    },
    {
-    "n": "Sal (y soja baja en sal opcional)",
+    "n": "Sal",
     "g": 0,
     "u": "",
     "grupo": "otro",
@@ -1451,7 +1542,7 @@
   "variantes": {
    "alejandro": "Menos salchicha y más lomo.",
    "amparo": "Huevo con la yema bien cuajada. Carne bien hecha por dentro, sin partes rosadas.",
-   "jose-antonio": "Sin soja o baja en sal. Poca sal: sala su plato al final y con medida."
+   "jose-antonio": "Poca sal: sala su plato al final y con medida."
   }
  },
  {
@@ -1501,7 +1592,14 @@
     "sec": "Despensa"
    },
    {
-    "n": "Sal y orégano",
+    "n": "Sal",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Orégano",
     "g": 0,
     "u": "",
     "grupo": "otro",
@@ -1572,7 +1670,14 @@
     "sec": "Despensa"
    },
    {
-    "n": "Sal y pimienta",
+    "n": "Sal",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Pimienta",
     "g": 0,
     "u": "",
     "grupo": "otro",
@@ -1671,7 +1776,14 @@
     "sec": "Despensa"
    },
    {
-    "n": "Colorante o azafrán y sal",
+    "n": "Colorante",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Sal",
     "g": 0,
     "u": "",
     "grupo": "otro",
@@ -1762,7 +1874,14 @@
     "sec": "Despensa"
    },
    {
-    "n": "Colorante o azafrán y sal",
+    "n": "Colorante",
+    "g": 0,
+    "u": "",
+    "grupo": "otro",
+    "sec": "Despensa"
+   },
+   {
+    "n": "Sal",
     "g": 0,
     "u": "",
     "grupo": "otro",
@@ -2038,7 +2157,7 @@
     "sec": "Frutería"
    },
    {
-    "n": "Aceite de girasol para freír",
+    "n": "Aceite de oliva virgen extra",
     "g": 1,
     "u": "cda",
     "grupo": "grasa",
