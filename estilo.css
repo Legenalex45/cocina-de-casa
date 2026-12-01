@@ -361,3 +361,33 @@ details.bloque summary { cursor: pointer }
 .fila-g { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px }
 .fila-g span { color: var(--suave) }
 .sube { color: var(--verde); font-weight: 700 } .baja { color: var(--granada); font-weight: 700 }
+:root { --ocre: light-dark(#B7791F, #E6B95C); --ocre-fondo: light-dark(#F6ECD6, #3A2F17) }
+.macro { display: grid; grid-template-columns: 74px 1fr auto; gap: 10px; align-items: center; font-size: 14px; margin-bottom: 8px }
+.macro span { color: var(--suave); font-weight: 600 }
+.macro .mb { height: 8px; border-radius: 99px; background: var(--linea); overflow: hidden }
+.macro .mb i { display: block; height: 100% }
+.macro b { font-variant-numeric: tabular-nums; font-size: 14px; white-space: nowrap }
+.macro b small { color: var(--suave); font-weight: 500 }
+.cm { display: flex; gap: 10px; align-items: center; padding: 12px 0; border-top: 1px solid var(--linea) }
+.cm > div { flex: 1; min-width: 0 }
+.cm small { display: block; font-size: 12.5px; color: var(--suave); font-weight: 600 }
+.cm b { font-weight: 600; line-height: 1.3 }
+.cm .kc { color: var(--suave); font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums }
+.cm .x { width: 36px; height: 36px; flex: none; color: var(--suave) }
+.porc { display: flex; gap: 6px; margin-top: 6px }
+.porc button { min-width: 42px; min-height: 34px; border-radius: 10px; border: 1.5px solid var(--linea); background: var(--leche); font-weight: 700; color: var(--tinta) }
+.porc button[aria-pressed=true] { background: var(--tinta); color: var(--leche); border-color: var(--tinta) }
+.objs { padding: 2px 12px }
+.ob { display: flex; gap: 12px; align-items: center; width: 100%; min-height: 58px; padding: 8px 2px; border: 0; border-bottom: 1px solid var(--linea); background: none; text-align: left; color: var(--tinta); font-weight: 600; font-size: 15px }
+.ob:last-child { border-bottom: 0 }
+.ob .ic { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--linea); color: var(--suave); flex: none; font-weight: 800 }
+.ob.si .ic { background: var(--verde); color: var(--sobre-color) }
+.ob.no .ic { background: var(--granada-fondo); color: var(--granada) }
+.ob .t { flex: 1 }
+.ob small { display: block; font-size: 12px; color: var(--suave); font-weight: 500 }
+.racha { font-size: 12.5px; font-weight: 700; color: var(--ocre); background: var(--ocre-fondo); padding: 3px 9px; border-radius: 99px; white-space: nowrap }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px }
+.chips button { min-height: 38px; padding: 6px 12px; border-radius: 99px; border: 1.5px solid var(--linea); background: var(--leche); font-weight: 600; font-size: 14px; color: var(--tinta) }
+.chips button[aria-pressed=true] { background: var(--cobalto-fondo); border-color: var(--cobalto); color: var(--cobalto) }
+.pistas { margin-top: 10px; border-left: 5px solid var(--ocre) }
+.pistas p { margin-top: 6px }
