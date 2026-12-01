@@ -6,7 +6,6 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 const CATS = { legumbre: 'Legumbre', pescado: 'Pescado', carne: 'Carne', huevo: 'Huevo', verdura: 'Verdura', 'arroz-pasta': 'Arroz o pasta', sopa: 'Sopa' };
 const SECS = ['Frutería', 'Carnicería', 'Pescadería', 'Charcutería', 'Lácteos y huevos', 'Panadería', 'Desayuno y merienda', 'Despensa', 'Congelados', 'Revisar en casa'];
-const HAB = [['dulces', 'Sin dulces ni refrescos'], ['pesc', 'Pescado o legumbre'], ['verd', 'Verdura en comida y cena'], ['picar', 'Sin picar, cena ligera'], ['cama', 'A la cama a su hora'], ['mov', 'Movimiento (pasos o fuerza)']];
 const QUOTA = { legumbre: [2, 2], pescado: [3, 4], carne: [2, 4], 'arroz-pasta': [1, 2], huevo: [0, 2], sopa: [0, 2], verdura: [0, 3] };
 
 function mon(d) { d = new Date(d.getFullYear(), d.getMonth(), d.getDate()); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d }
@@ -14,7 +13,7 @@ function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padSta
 function addD(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x }
 const fmtD = d => d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
 const hoyD = new Date();
-const S = { user: null, admin: false, miembro: false, personas: [], recetas: [], pendientes: [], menu: null, compra: null, salud: [], basicos: [], tiendas: {}, despensa: {}, consumos: [], supers: ['Lidl', 'Mercadona'], productosPack: {}, ausencias: [], fotos: {}, vt: 'todo', vista: 'lista', tab: 'hoy', week: mon(addD(hoyD, hoyD.getDay() === 6 || hoyD.getDay() === 0 ? 2 : 0)), loaded: false };
+const S = { user: null, admin: false, miembro: false, personas: [], recetas: [], pendientes: [], menu: null, compra: null, salud: [], basicos: [], tiendas: {}, despensa: {}, consumos: [], supers: ['Lidl', 'Mercadona'], productosPack: {}, ausencias: [], fotos: {}, sueno: [], metas: null, consejo: null, sdia: 'hoy', vt: 'todo', vista: 'lista', tab: 'hoy', week: mon(addD(hoyD, hoyD.getDay() === 6 || hoyD.getDay() === 0 ? 2 : 0)), loaded: false };
 const wid = () => ymd(S.week);
 
 function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2600) }
@@ -52,7 +51,10 @@ async function cargar(tabla) {
   if (tabla === 'supers') { const { data } = await sb.from('supermercados').select('nombre').order('orden'); if (data) S.supers = data.map(x => x.nombre) }
   if (tabla === 'productos') { const { data } = await sb.from('productos').select('clave,pack_q,pack_u').not('clave', 'is', null); S.productosPack = Object.fromEntries((data || []).filter(x => x.pack_q).map(x => [x.clave, [+x.pack_q, x.pack_u]])) }
   if (tabla === 'tiendas') { const { data } = await sb.from('tiendas').select('*'); S.tiendas = Object.fromEntries((data || []).map(x => [x.clave, x.tienda])) }
-  if (tabla === 'salud' && S.admin) { const { data } = await sb.from('salud').select('*').order('fecha', { ascending: false }).limit(120); S.salud = data || [] }
+  if (tabla === 'salud' && S.admin) {
+    const [a, b, c, d] = await Promise.all([sb.from('salud').select('*').order('fecha', { ascending: false }).limit(200), sb.from('reloj_registros').select('inicio,fin,valor').eq('tipo', 'sleep').gte('fin', ymd(addD(new Date(), -16))), sb.from('metas').select('datos').maybeSingle(), sb.from('salud_semana').select('*').order('semana', { ascending: false }).limit(1).maybeSingle()]);
+    S.salud = a.data || []; S.sueno = b.data || []; S.metas = c.data?.datos || {}; S.consejo = d.data && d.data.semana >= ymd(addD(new Date(), -10)) ? d.data : null;
+  }
 }
 async function cargarTodo() {
   await Promise.all(['personas', 'recetas', 'pendientes', 'menus', 'compras', 'salud', 'basicos', 'tiendas', 'despensa', 'consumos', 'supers', 'productos', 'ausencias', 'fotos'].map(cargar));
@@ -713,28 +715,111 @@ async function subirFoto(nombre, file) {
 }
 
 /* ---------- salud ---------- */
+const HAB2 = [['dulces', 'Sin dulces ni refrescos', '🍬'], ['pesc', 'Pescado o legumbre', '🐟'], ['verd', 'Verdura en comida y cena', '🥦'], ['picar', 'Sin picar, cena ligera', '🌙'], ['cama', 'A la cama a su hora', '🛏️'], ['mov', 'Movimiento', '👟']];
+const M = () => S.metas || {};
+function metaPasos(f) { const m = M(), d = (new Date(f) - new Date(m.fecha_inicio || f)) / 864e5; return d < 30 ? +m.pasos_inicio || 7000 : d < 60 ? Math.round(((+m.pasos_inicio || 7000) + (+m.pasos_final || 9000)) / 2) : +m.pasos_final || 9000 }
+const minutos = hm => { const [h, m] = String(hm || '00:30').split(':').map(Number); return (h < 12 ? h + 24 : h) * 60 + (m || 0) };
+// hora de acostarse de la noche que termina ese día (del reloj)
+function cama(f) { const s = S.sueno.filter(x => ymd(new Date(x.fin)) === f && +x.valor >= 2700).sort((a, b) => b.valor - a.valor)[0]; return s ? new Date(s.inicio) : null }
+function diaSalud(f) { return S.salud.find(x => x.fecha === f) || { fecha: f, habitos: {} } }
+// valor de un hábito: lo que marcaste, o lo que dice el reloj
+function habito(d, k) {
+  const h = d.habitos || {}; if (h[k] !== undefined && h[k] !== null) return { v: !!h[k], auto: false };
+  if (k === 'mov' && +d.pasos > 0) return { v: +d.pasos >= metaPasos(d.fecha), auto: true };
+  if (k === 'cama') { const c = cama(d.fecha); if (c) return { v: (c.getHours() < 12 ? c.getHours() + 24 : c.getHours()) * 60 + c.getMinutes() <= minutos(M().cama), auto: true } }
+  return { v: false, auto: false };
+}
+const nHab = d => HAB2.filter(k => habito(d, k[0]).v).length;
+function anillo(v, max, color, centro, pie) {
+  const p = Math.max(0, Math.min(1, (+v || 0) / max)), r = 34, c = 2 * Math.PI * r;
+  return `<div class="anillo"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--linea)" stroke-width="9"/><circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--${color})" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c * p} ${c}" transform="rotate(-90 42 42)"/></svg><b>${centro}</b><small>${pie}</small></div>`;
+}
+function barras(dias, val, meta, color, fmt) {
+  const W = 340, H = 120, n = dias.length, bw = W / n, vs = dias.map(val), max = Math.max(meta * 1.25, ...vs.map(v => +v || 0)), y = v => H - 18 - (H - 30) * v / max;
+  return `<svg class="graf" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(fmt.label)}">${vs.map((v, i) => v ? `<rect x="${i * bw + 3}" y="${y(+v)}" width="${bw - 6}" height="${H - 18 - y(+v)}" rx="4" fill="var(--${+v >= meta ? color : 'linea-f'})"/>` : `<rect x="${i * bw + 3}" y="${H - 20}" width="${bw - 6}" height="2" fill="var(--linea)"/>`).join('')}
+  <line x1="0" x2="${W}" y1="${y(meta)}" y2="${y(meta)}" stroke="var(--tinta)" stroke-dasharray="4 4" opacity=".5"/><text x="${W - 2}" y="${y(meta) - 4}" text-anchor="end" font-size="11" fill="var(--suave)">meta ${esc(fmt.meta(meta))}</text>
+  ${dias.map((d, i) => i % 2 === n % 2 ? '' : `<text x="${i * bw + bw / 2}" y="${H - 4}" text-anchor="middle" font-size="10" fill="var(--suave)">${'LMXJVSD'[(d.getDay() + 6) % 7]}</text>`).join('')}</svg>`;
+}
+function grafPeso() {
+  const m = M(), pts = S.salud.filter(x => +x.peso > 0).map(x => ({ t: new Date(x.fecha + 'T12:00'), v: +x.peso })).sort((a, b) => a.t - b.t);
+  const ini = { t: new Date((m.fecha_inicio || ymd(new Date())) + 'T12:00'), v: +m.peso_inicio || null };
+  const todos = (ini.v && (!pts.length || pts[0].t > ini.t) ? [ini] : []).concat(pts);
+  if (todos.length < 2) return '<p class="note">Pésate una o dos veces por semana (por la mañana, en ayunas) y aquí verás cómo bajas.</p>';
+  const obj = +m.peso_obj || null, W = 340, H = 150, t0 = todos[0].t, t1 = new Date(Math.max(todos.at(-1).t, Date.now())), vs = todos.map(p => p.v).concat(obj ? [obj] : []);
+  const lo = Math.floor(Math.min(...vs) - .5), hi = Math.ceil(Math.max(...vs) + .5), x = t => 30 + (W - 40) * (t - t0) / Math.max(1, t1 - t0), y = v => 10 + (H - 32) * (hi - v) / (hi - lo);
+  return `<svg class="graf" viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolución del peso"><g font-size="11" fill="var(--suave)"><text x="0" y="${y(hi) + 4}">${hi}</text><text x="0" y="${y(lo) + 4}">${lo}</text><text x="30" y="${H - 4}">${esc(fmtD(t0))}</text><text x="${W - 4}" y="${H - 4}" text-anchor="end">${esc(fmtD(t1))}</text></g>
+  ${obj ? `<line x1="30" x2="${W - 10}" y1="${y(obj)}" y2="${y(obj)}" stroke="var(--verde)" stroke-dasharray="5 4"/><text x="${W - 10}" y="${y(obj) - 5}" text-anchor="end" font-size="11" fill="var(--verde)">meta ${N(obj)} kg</text>` : ''}
+  <polyline fill="none" stroke="var(--cobalto)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${todos.map(p => x(p.t) + ',' + y(p.v)).join(' ')}"/>${todos.map(p => `<circle cx="${x(p.t)}" cy="${y(p.v)}" r="3.5" fill="var(--cobalto)"/>`).join('')}</svg>`;
+}
+// ritmo de bajada (kg por semana) con los pesos de las últimas 4 semanas
+function ritmo() {
+  const pts = S.salud.filter(x => +x.peso > 0 && x.fecha >= ymd(addD(new Date(), -28))).map(x => [(new Date(x.fecha) - Date.now()) / 6048e5, +x.peso]);
+  if (pts.length < 3) return null;
+  const n = pts.length, mx = pts.reduce((s, p) => s + p[0], 0) / n, my = pts.reduce((s, p) => s + p[1], 0) / n;
+  const b = pts.reduce((s, p) => s + (p[0] - mx) * (p[1] - my), 0) / (pts.reduce((s, p) => s + (p[0] - mx) ** 2, 0) || 1);
+  return b;
+}
+const media = a => { const v = a.filter(x => x != null && x !== '' && +x > 0).map(Number); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null };
 function vSalud() {
   if (!S.admin) return '<div class="vacio">Esta sección es privada.</div>';
-  const hoy = ymd(new Date()), d = S.salud.find(x => x.fecha === hoy) || {}, h = d.habitos || {};
-  const last = [...Array(14)].map((_, i) => ymd(addD(new Date(), i - 13)));
-  const pct = id => { const x = S.salud.find(s => s.fecha === id); if (!x) return null; return HAB.filter(k => (x.habitos || {})[k[0]]).length / 6 };
-  const hechos = HAB.filter(k => h[k[0]]).length;
-  return `<h2 class="titulo">Tu día</h2><p class="sub">${hechos} de 6 hábitos hoy. ${d.fuente && d.fuente !== 'manual' ? 'Pasos, sueño y pulso llegan solos del reloj.' : 'Pasos, sueño y pulso llegarán solos cuando conectemos el reloj.'}</p>
-  <form id="fs"><div class="habitos">${HAB.map(k => `<label class="hab"><input type="checkbox" name="${k[0]}"${h[k[0]] ? ' checked' : ''}>${k[1]}</label>`).join('')}</div>
-  <div class="bloque"><div class="grid"><label>Pasos<input type="number" name="pasos" value="${esc(d.pasos ?? '')}"></label><label>Sueño (h)<input type="number" step="0.1" name="sueno" value="${esc(d.sueno ?? '')}"></label><label>Pulso en reposo<input type="number" name="fc" value="${esc(d.fc ?? '')}"></label><label>Peso (kg)<input type="number" step="0.1" name="peso" value="${esc(d.peso ?? '')}"></label><label>Cintura (cm)<input type="number" step="0.5" name="cintura" value="${esc(d.cintura ?? '')}"></label></div>
-  <label style="margin-top:10px">Qué te sentó mal (opcional)<input type="text" name="notas" value="${esc(d.notas || '')}"></label>
-  <button class="btn p ancho" style="margin-top:14px">Guardar el día</button></div></form>
-  <h3 style="margin:22px 0 4px">Últimas dos semanas</h3><p class="note">Cada punto es un día: cuanto más verde, más hábitos cumplidos.</p><div class="puntos">${last.map(id => { const v = pct(id); return `<span title="${id}" style="background:${v === null ? 'var(--linea)' : `color-mix(in srgb,var(--verde) ${Math.round(15 + v * 85)}%,var(--plato))`}"></span>` }).join('')}</div>
-  <h3 style="margin:22px 0 4px">Peso</h3><div class="fig" id="fw"><svg id="sw"></svg></div>`;
+  const m = M(), hoyD = new Date(), f = S.sdia === 'ayer' ? ymd(addD(hoyD, -1)) : ymd(hoyD), d = diaSalud(f);
+  const mp = metaPasos(f), c = cama(f), hab = nHab(d);
+  const ultimo = [...S.salud].filter(x => +x.peso > 0).sort((a, b) => a.fecha < b.fecha ? 1 : -1)[0];
+  const r = ritmo(), pesoAct = ultimo ? +ultimo.peso : +m.peso_inicio, obj = +m.peso_obj, bajado = (+m.peso_inicio || pesoAct) - pesoAct, total = (+m.peso_inicio || pesoAct) - obj;
+  const prog = total > 0 ? Math.max(0, Math.min(1, bajado / total)) : 0;
+  const llegada = r && r < -0.05 && pesoAct > obj ? addD(new Date(), Math.round((pesoAct - obj) / -r * 7)) : null;
+  const d14 = [...Array(14)].map((_, i) => addD(hoyD, i - 13)), s14 = d14.map(x => diaSalud(ymd(x)));
+  const sem = (a, b) => s14.slice(a, b);
+  const mPas = [media(sem(7, 14).map(x => x.pasos)), media(sem(0, 7).map(x => x.pasos))], mSue = [media(sem(7, 14).map(x => x.sueno)), media(sem(0, 7).map(x => x.sueno))];
+  const flecha = (a, b, mejor) => a == null || b == null ? '' : `<span class="${(a - b) * mejor >= 0 ? 'sube' : 'baja'}">${a >= b ? '▲' : '▼'} ${N(Math.abs(a - b), a > 100 ? 0 : 1)}</span>`;
+  const ultCintura = [...S.salud].filter(x => +x.cintura > 0).sort((a, b) => a.fecha < b.fecha ? 1 : -1)[0], ultFc = [...S.salud].filter(x => +x.fc > 0).sort((a, b) => a.fecha < b.fecha ? 1 : -1)[0];
+  const consejo = S.consejo;
+  const barriga = (d.habitos || {}).barriga;
+  return `<div class="seg"><button data-sdia="hoy" aria-pressed="${S.sdia !== 'ayer'}">Hoy</button><button data-sdia="ayer" aria-pressed="${S.sdia === 'ayer'}">Ayer</button></div>
+  <div class="anillos">${anillo(d.pasos, mp, 'verde', d.pasos ? N(d.pasos / 1000, 1) + 'k' : '–', `pasos · meta ${N(mp / 1000, 1)}k`)}${anillo(d.sueno, +m.sueno || 7, 'cobalto', d.sueno ? N(d.sueno) + ' h' : '–', c ? `sueño · a la cama ${c.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}` : 'sueño')}${anillo(hab, 6, 'granada', hab + '/6', 'hábitos')}</div>
+  <p class="note centro">${d.fuente === 'reloj' ? 'Pasos y sueño llegan solos del reloj.' : 'Sin datos del reloj todavía para este día.'} <button class="enlace" data-sacc="corregir">Corregir a mano</button></p>
+  ${consejo ? `<div class="consejo"><b>Esta semana</b><p>${esc(consejo.texto)}</p></div>` : ''}
+  <div class="sec"><span>Hábitos de ${S.sdia === 'ayer' ? 'ayer' : 'hoy'}</span><small>toca para marcar</small></div>
+  <div class="habs">${HAB2.map(k => { const x = habito(d, k[0]); return `<button class="hb${x.v ? ' si' : ''}" data-hab="${k[0]}" aria-pressed="${x.v}"><span class="em" aria-hidden="true">${k[2]}</span><span>${k[1]}${x.auto ? '<small>según el reloj</small>' : ''}</span></button>` }).join('')}</div>
+  <div class="sec"><span>¿Qué tal la barriga?</span></div>
+  <div class="barriga">${[[1, '😊', 'Bien'], [2, '😐', 'Regular'], [3, '😣', 'Mal']].map(([v, e, t]) => `<button data-barriga="${v}" aria-pressed="${barriga === v}"><span aria-hidden="true">${e}</span>${t}</button>`).join('')}</div>
+  ${barriga >= 2 || d.notas ? `<form id="fnota" class="anadir"><input type="text" id="nota" value="${esc(d.notas || '')}" placeholder="¿Qué crees que te sentó mal?"><button class="btn p">Guardar</button></form>` : ''}
+  <div class="sec"><span>Peso</span><button class="enlace" data-sacc="peso">Apuntar peso</button></div>
+  <div class="bloque peso"><div class="cifras"><div><b>${pesoAct ? N(pesoAct) : '–'}</b><small>kg ahora</small></div><div><b>${bajado > 0 ? '−' + N(bajado) : N(-bajado)}</b><small>kg desde el inicio</small></div><div><b>${r == null ? '–' : (r > 0 ? '+' : '') + N(r).replace('-', '−')}</b><small>kg/semana</small></div></div>
+  <div class="prog"><i style="width:${prog * 100}%"></i></div><p class="note">${N(+m.peso_inicio)} → ${N(obj)} kg${llegada ? ` · a este ritmo llegas hacia el <b>${esc(llegada.toLocaleDateString('es-ES', { day: 'numeric', month: 'long' }))}</b>` : ''}${r != null && r < -1 ? ' · <b class="ojo">bajas muy rápido: come un poco más</b>' : ''}</p>
+  ${grafPeso()}</div>
+  <div class="sec"><span>Últimas dos semanas</span></div>
+  <div class="bloque"><div class="fila-g"><b>Pasos</b><span>media ${mPas[1] ? N(mPas[1], 0) : '–'} ${flecha(mPas[1], mPas[0], 1)}</span></div>${barras(d14, i => s14[d14.indexOf(i)].pasos, mp, 'verde', { label: 'Pasos de las dos últimas semanas', meta: v => N(v / 1000, 1) + 'k' })}
+  <div class="fila-g" style="margin-top:14px"><b>Sueño</b><span>media ${mSue[1] ? N(mSue[1]) + ' h' : '–'} ${flecha(mSue[1], mSue[0], 1)}</span></div>${barras(d14, i => s14[d14.indexOf(i)].sueno, +m.sueno || 7, 'cobalto', { label: 'Horas de sueño de las dos últimas semanas', meta: v => N(v) + ' h' })}
+  <div class="fila-g" style="margin-top:14px"><b>Hábitos</b><span>${N(media(s14.slice(7).map(nHab).map(x => x + .0001)) || 0)} de 6 de media</span></div><div class="puntos">${s14.map((x, i) => { const v = nHab(x) / 6, tiene = x.habitos && Object.keys(x.habitos).length || x.pasos; return `<span title="${esc(fmtD(d14[i]))}" style="background:${!tiene ? 'var(--linea)' : `color-mix(in srgb,var(--granada) ${Math.round(12 + v * 88)}%,var(--plato))`}"></span>` }).join('')}</div></div>
+  <div class="sec"><span>Medidas</span><button class="enlace" data-sacc="medidas">Apuntar</button></div>
+  <div class="bloque cifras"><div><b>${ultCintura ? N(ultCintura.cintura) : '–'}</b><small>cm de cintura${ultCintura ? ' · ' + esc(fmtD(new Date(ultCintura.fecha))) : ''}</small></div><div><b>${ultFc ? N(ultFc.fc, 0) : '–'}</b><small>pulso en reposo${ultFc ? ' · ' + esc(fmtD(new Date(ultFc.fecha))) : ''}</small></div></div>
+  <p class="note">La cintura, una vez al mes. El pulso en reposo («Descansando» en Mi Fitness), una vez a la semana.</p>
+  <div class="acts" style="margin-top:16px"><button class="btn s" data-sacc="metas">Mis metas</button></div>`;
 }
-function drawPeso() {
-  const s = $('#sw'); if (!s) return;
-  const pts = S.salud.filter(x => +x.peso > 0).sort((a, b) => a.fecha < b.fecha ? -1 : 1); const W = s.clientWidth, H = s.clientHeight;
-  if (pts.length < 2) { s.innerHTML = `<text x="8" y="26" fill="currentColor" font-size="15" opacity=".6">Apunta tu peso dos días o más para ver la línea.</text>`; return }
-  const v = pts.map(p => +p.peso), lo = Math.floor(Math.min(...v) - 1), hi = Math.ceil(Math.max(...v) + 1), x = i => 34 + i * (W - 50) / (pts.length - 1), y = k => 10 + (hi - k) * (H - 34) / (hi - lo);
-  s.innerHTML = `<g fill="currentColor" font-size="12" opacity=".55"><text x="0" y="${y(hi) + 4}">${hi}</text><text x="0" y="${y(lo) + 4}">${lo}</text><text x="34" y="${H - 2}">${esc(pts[0].fecha.slice(8))}/${esc(pts[0].fecha.slice(5, 7))}</text><text x="${W - 16}" y="${H - 2}" text-anchor="end">${esc(pts.at(-1).fecha.slice(8))}/${esc(pts.at(-1).fecha.slice(5, 7))}</text></g><polyline fill="none" stroke="var(--verde)" stroke-width="3" stroke-linejoin="round" points="${pts.map((p, i) => x(i) + ',' + y(+p.peso)).join(' ')}"/>${pts.map((p, i) => `<circle cx="${x(i)}" cy="${y(+p.peso)}" r="4" fill="var(--verde)"/>`).join('')}<text x="${x(pts.length - 1) - 6}" y="${y(+pts.at(-1).peso) - 10}" text-anchor="end" font-size="15" font-weight="700" fill="var(--verde)">${esc(pts.at(-1).peso)} kg</text>`;
+async function guardarSalud(f, cambios) {
+  const prev = diaSalud(f), body = { fecha: f, actualizado: new Date().toISOString(), fuente: prev.fuente || 'manual', ...cambios };
+  if (cambios.habitos) body.habitos = { ...(prev.habitos || {}), ...cambios.habitos };
+  const i = S.salud.findIndex(x => x.fecha === f); if (i >= 0) S.salud[i] = { ...S.salud[i], ...body }; else S.salud.unshift(body);
+  render();
+  if (!await guardar(sb.from('salud').upsert(body))) { await cargar('salud'); render() }
 }
-const roW = new ResizeObserver(drawPeso);
+function hojaSalud(tipo) {
+  const f = S.sdia === 'ayer' ? ymd(addD(new Date(), -1)) : ymd(new Date()), d = diaSalud(f), m = M();
+  const campo = (n, l, v, step = '0.1') => `<label>${l}<input type="number" step="${step}" inputmode="decimal" name="${n}" value="${esc(v ?? '')}"></label>`;
+  const t = { peso: ['Apuntar peso', 'Mejor por la mañana, en ayunas y después de ir al baño. Con una o dos veces por semana basta.', campo('peso', 'Peso (kg)', d.peso)],
+    medidas: ['Medidas', 'Cintura a la altura del ombligo, sin apretar. Pulso en reposo: el «Descansando» de Mi Fitness.', campo('cintura', 'Cintura (cm)', d.cintura, '0.5') + campo('fc', 'Pulso en reposo', d.fc, '1')],
+    corregir: ['Corregir a mano', 'Solo si el reloj no lo ha mandado bien. Si luego llega del reloj, se queda lo del reloj.', campo('pasos', 'Pasos', d.pasos, '1') + campo('sueno', 'Sueño (h)', d.sueno)],
+    metas: ['Mis metas', 'Los pasos suben poco a poco: el primer mes la meta de inicio, el tercer mes la final.', campo('peso_inicio', 'Peso al empezar (kg)', m.peso_inicio) + campo('peso_obj', 'Meta de peso (kg)', m.peso_obj) + campo('pasos_inicio', 'Pasos al empezar', m.pasos_inicio, '500') + campo('pasos_final', 'Pasos meta final', m.pasos_final, '500') + campo('sueno', 'Horas de sueño', m.sueno, '0.5') + `<label>A la cama antes de<input type="time" name="cama" value="${esc(m.cama || '00:30')}"></label>`] }[tipo];
+  openS(`<h2>${t[0]}</h2><p class="sub" style="margin-top:6px">${t[1]}</p><form id="fsh"><div class="grid">${t[2]}</div><div class="acts" style="margin-top:16px"><button class="btn p">Guardar</button><button type="button" class="btn" data-close>Cancelar</button></div></form>`);
+  $('#fsh').onsubmit = async e => {
+    e.preventDefault(); const fd = new FormData(e.target), o = {};
+    for (const [k, v] of fd) o[k] = k === 'cama' ? v : v === '' ? null : +String(v).replace(',', '.');
+    closeS();
+    if (tipo === 'metas') { const datos = { ...m, ...o }; if (await guardar(sb.from('metas').upsert({ id: 1, datos, actualizado: new Date().toISOString() }), 'Metas guardadas')) { S.metas = datos; render() } return }
+    await guardarSalud(f, o); toast('Guardado');
+  };
+}
 
 /* ---------- acceso ---------- */
 function vLogin() {
@@ -754,7 +839,6 @@ function render() {
   if (!S.loaded) { $('#view').innerHTML = '<p class="note">Cargando…</p>'; return }
   if (!S.miembro) { $('#view').innerHTML = vNoMiembro(); return }
   $('#view').innerHTML = { hoy: vHoy, menu: vMenu, compra: vCompra, recetas: vRecetas, casa: vCasa, salud: vSalud }[S.tab]();
-  if (S.tab === 'salud' && $('#fw')) { roW.disconnect(); roW.observe($('#fw')) }
   if (S.tab === 'casa') pintarMiembros();
   if (S.tab === 'compra' && S.vista === 'casa') prepDespensa();
 }
@@ -784,6 +868,10 @@ $('#view').addEventListener('click', async e => {
   if (t.dataset && t.dataset.vt !== undefined) { S.vt = t.dataset.vt; render(); return }
   if (t.dataset && t.dataset.ti !== undefined) return elegirTienda(+t.dataset.ti);
   const pe = t.closest && t.closest('[data-persona]'); if (pe) return verPersona(pe.dataset.persona);
+  if (t.dataset && t.dataset.sdia) { S.sdia = t.dataset.sdia; render(); return }
+  if (t.dataset && t.dataset.sacc) return hojaSalud(t.dataset.sacc);
+  if (t.closest && t.closest('[data-hab]')) { const k = t.closest('[data-hab]').dataset.hab, f = S.sdia === 'ayer' ? ymd(addD(new Date(), -1)) : ymd(new Date()); return guardarSalud(f, { habitos: { [k]: !habito(diaSalud(f), k).v } }) }
+  if (t.dataset && t.dataset.barriga) { const v = +t.dataset.barriga, f = S.sdia === 'ayer' ? ymd(addD(new Date(), -1)) : ymd(new Date()); return guardarSalud(f, { habitos: { barriga: (diaSalud(f).habitos || {}).barriga === v ? null : v } }) }
   if (t.id === 'esc') return escaner();
   if (t.id === 'tic') return ticket();
   if (t.dataset && t.dataset.vista) { S.vista = t.dataset.vista; render(); return }
@@ -818,13 +906,7 @@ $('#view').addEventListener('submit', async e => {
     const nombre = $('#mn').value.trim(), email = $('#me').value.trim().toLowerCase(); if (!nombre || !email.includes('@')) return toast('Escribe nombre y correo');
     if (await guardar(sb.from('miembros').insert({ nombre, email, rol: 'familia' }), 'Añadido')) render(); return;
   }
-  if (f.id === 'fs') {
-    const fd = new FormData(f), fecha = ymd(new Date()), prev = S.salud.find(x => x.fecha === fecha) || {};
-    const habitos = {}; HAB.forEach(k => habitos[k[0]] = fd.get(k[0]) === 'on');
-    const b = { fecha, habitos, notas: fd.get('notas') || '', actualizado: new Date().toISOString(), fuente: prev.fuente || 'manual' };
-    ['pasos', 'sueno', 'fc', 'peso', 'cintura'].forEach(k => { const v = fd.get(k); b[k] = v === '' ? null : +v });
-    if (await guardar(sb.from('salud').upsert(b), 'Día guardado')) { await cargar('salud'); render() }
-  }
+  if (f.id === 'fnota') { const fe = S.sdia === 'ayer' ? ymd(addD(new Date(), -1)) : ymd(new Date()); await guardarSalud(fe, { notas: $('#nota').value.trim() }); toast('Apuntado') }
 });
 document.addEventListener('visibilitychange', async () => { if (lock && document.visibilityState === 'visible' && !$('#cocina').hidden) { try { lock = await navigator.wakeLock.request('screen') } catch (_) { } } });
 

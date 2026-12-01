@@ -29,3 +29,9 @@ description: Revisa la semana de salud de Alejandro (pasos, sueño, pulso, peso,
 
 - No cambies las metas por tu cuenta: si crees que hay que ajustarlas, propónlo.
 - No guardes nada en la tabla `salud`: solo lees.
+
+## Dónde lo ve Alejandro
+
+Guarda el ajuste de la semana (2–3 frases, en tono cercano) en `salud_semana`: `insert into salud_semana (semana, texto) values (<lunes de la semana que empieza>, '…') on conflict (semana) do update set texto = excluded.texto`. Sale arriba en la pestaña Salud de la app.
+
+Metas actuales: tabla `metas` (`datos` jsonb). La app también guarda en `salud.habitos.barriga` (1 bien, 2 regular, 3 mal) y en `notas` lo que le sentó mal: úsalo para ver si algún plato se repite los días malos.

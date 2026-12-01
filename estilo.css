@@ -327,3 +327,37 @@ details.bloque summary { cursor: pointer }
 .leyenda { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 12px; font-size: 13px; color: var(--suave) }
 .leyenda span { display: inline-flex; align-items: center; gap: 6px }
 .leyenda i { width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--linea); background: var(--leche); display: inline-block }
+
+/* ---------- Salud ---------- */
+:root { --linea-f: light-dark(#C9CEC2, #3A4756) }
+.anillos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 6px }
+.anillo { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center }
+.anillo svg { width: 100%; max-width: 110px; aspect-ratio: 1 }
+.anillo b { position: absolute; top: 0; left: 0; right: 0; aspect-ratio: 1; max-width: 110px; margin: 0 auto; display: grid; place-items: center; font-size: 19px; font-variant-numeric: tabular-nums }
+.anillo small { font-size: 12.5px; color: var(--suave); line-height: 1.25; margin-top: 4px }
+.centro { text-align: center }
+.consejo { background: var(--verde-fondo); border-radius: var(--r); padding: 14px 16px; margin: 14px 0 }
+.consejo b { color: var(--verde) }
+.consejo p { margin-top: 4px }
+.sec small { font-weight: 500; color: var(--suave) }
+.sec .enlace { padding: 0; color: var(--cobalto); font-weight: 600; text-decoration: none }
+.habs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+.hb { display: flex; gap: 10px; align-items: center; min-height: 64px; padding: 10px 12px; border-radius: 16px; border: 1.5px solid var(--linea); background: var(--plato); text-align: left; font-weight: 600; font-size: 15px; color: var(--tinta); line-height: 1.25 }
+.hb .em { font-size: 22px; filter: grayscale(1); opacity: .55 }
+.hb small { display: block; font-weight: 500; font-size: 12px; color: var(--suave) }
+.hb.si { background: var(--granada-fondo); border-color: var(--granada) }
+.hb.si .em { filter: none; opacity: 1 }
+.barriga { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px }
+.barriga button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 70px; border-radius: 16px; border: 1.5px solid var(--linea); background: var(--plato); font-weight: 600; color: var(--tinta) }
+.barriga button span { font-size: 26px }
+.barriga button[aria-pressed=true] { border-color: var(--cobalto); background: var(--cobalto-fondo) }
+.cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 10px }
+.cifras b { display: block; font-size: 24px; font-variant-numeric: tabular-nums }
+.cifras small { color: var(--suave); font-size: 13px; line-height: 1.25 }
+.peso .prog { height: 10px; background: var(--linea); border-radius: 99px; overflow: hidden; margin: 14px 0 6px }
+.peso .prog i { display: block; height: 100%; background: var(--verde); border-radius: 99px }
+.ojo { color: var(--granada) }
+.graf { width: 100%; height: auto; display: block; margin-top: 8px; overflow: visible }
+.fila-g { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px }
+.fila-g span { color: var(--suave) }
+.sube { color: var(--verde); font-weight: 700 } .baja { color: var(--granada); font-weight: 700 }
