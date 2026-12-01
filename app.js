@@ -941,5 +941,9 @@ sb.auth.onAuthStateChange((ev, session) => {
   if (id === ultimo && ev !== 'SIGNED_OUT') return;
   ultimo = id; setTimeout(() => entrar(session), 0);
 });
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  const habia = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (habia && !window.__recargada) { window.__recargada = 1; location.reload() } });
+}
 }
