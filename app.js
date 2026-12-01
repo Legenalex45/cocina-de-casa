@@ -239,9 +239,10 @@ function vMenu() {
     }).join('') + `</div>`;
 }
 function elegir(i, m) {
-  const list = S.recetas.filter(r => (r.momento || []).includes(m));
-  openS(`<h2>${DIAS[i]}</h2><p class="sub">Elige la ${m}.</p><input type="search" id="q" placeholder="Buscar plato"><div id="lst" class="lista" style="margin-top:12px"></div>`);
-  const draw = () => { const q = $('#q').value.toLowerCase(); $('#lst').innerHTML = list.filter(r => r.nombre.toLowerCase().includes(q)).map(r => `<button class="fila-r" data-pick="${esc(r.id)}"><span class="n">${esc(r.nombre)}</span><span class="tag ${esc(r.categoria)}">${esc(CATS[r.categoria] || '')}</span></button>`).join('') || '<p class="note" style="padding:14px 0">No hay platos para este momento.</p>' };
+  const propios = S.recetas.filter(r => (r.momento || []).includes(m)), otros = S.recetas.filter(r => !(r.momento || []).includes(m));
+  openS(`<h2>${DIAS[i]}</h2><p class="sub">Elige la ${m}. Puedes poner cualquier plato.</p><input type="search" id="q" placeholder="Buscar plato"><div id="lst" style="margin-top:12px"></div>`);
+  const fila = r => `<button class="fila-r" data-pick="${esc(r.id)}"><span class="n">${esc(r.nombre)}</span><span class="tag ${esc(r.categoria)}">${esc(CATS[r.categoria] || '')}</span></button>`;
+  const draw = () => { const q = clave($('#q').value), f = l => l.filter(r => clave(r.nombre).includes(q)), a = f(propios), b = f(otros); $('#lst').innerHTML = (a.length ? `<div class="sec"><span>Para ${m === 'comida' ? 'comer' : 'cenar'}</span></div><div class="lista">${a.map(fila).join('')}</div>` : '') + (b.length ? `<div class="sec"><span>Otros platos</span></div><div class="lista">${b.map(fila).join('')}</div>` : '') || '<p class="note" style="padding:14px 0">No hay platos con ese nombre.</p>' };
   draw(); $('#q').oninput = draw;
   $('#lst').onclick = async e => {
     const b = e.target.closest('[data-pick]'); if (!b) return;

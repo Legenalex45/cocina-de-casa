@@ -2365,6 +2365,7 @@
   "nombre": "Sopa de picadillo",
   "categoria": "sopa",
   "momento": [
+   "comida",
    "cena"
   ],
   "tiempo": 40,
@@ -2442,6 +2443,7 @@
   "nombre": "Sopa de fideos",
   "categoria": "sopa",
   "momento": [
+   "comida",
    "cena"
   ],
   "tiempo": 25,
