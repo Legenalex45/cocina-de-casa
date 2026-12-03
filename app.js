@@ -273,7 +273,25 @@ function vCompra() {
   ${hechos.length ? `<details class="hechos"><summary>Ya en el carro (${hechos.length})</summary><div class="lista">${hechos.map(fila).join('')}</div></details>` : ''}
   <div class="acts" style="margin-top:18px"><button class="btn s" id="bas">Desayunos y meriendas</button><button class="btn s" id="cp">Copiar lista</button><button class="btn s" id="gc">Recalcular</button></div>`;
 }
-async function guardarItems(items) { if (await guardar(sb.from('compras').update({ items, actualizado: new Date().toISOString() }).eq('semana', wid()))) { S.compra = { ...S.compra, items }; render(); return true } return false }
+// guarda la lista sin pisar lo que haya marcado otra persona a la vez
+async function guardarItems(items) {
+  const base = S.compra, porK = a => new Map(a.map(x => [x.k, x])), antes = porK(base.items || []);
+  const cambios = items.filter(x => JSON.stringify(antes.get(x.k)) !== JSON.stringify(x)), quitados = (base.items || []).filter(x => !items.some(y => y.k === x.k)).map(x => x.k);
+  let actual = base, nuevos = items;
+  for (let intento = 0; intento < 3; intento++) {
+    const ahora = new Date().toISOString();
+    let q = sb.from('compras').update({ items: nuevos, actualizado: ahora }).eq('semana', wid());
+    if (actual.actualizado) q = q.eq('actualizado', actual.actualizado);
+    const { data, error } = await q.select('semana');
+    if (error) { console.error(error); toast('No se pudo guardar. Prueba otra vez.'); return false }
+    if (data && data.length) { S.compra = { ...actual, items: nuevos, actualizado: ahora }; render(); return true }
+    const { data: f } = await sb.from('compras').select('*').eq('semana', wid()).maybeSingle(); if (!f) return false;
+    const m = porK(cambios); actual = f;
+    nuevos = f.items.filter(x => !quitados.includes(x.k)).map(x => m.get(x.k) || x);
+    cambios.forEach(c => { if (!f.items.some(x => x.k === c.k)) nuevos.push(c) });
+  }
+  await cargar('compras'); render(); toast('La lista ha cambiado mientras tanto. Prueba otra vez.'); return false;
+}
 // elegir supermercado (y añadir otros)
 function elegirTienda(i) {
   const x = S.compra.items[i], k = clave(x.n), ant = S.tiendas[k] || '';

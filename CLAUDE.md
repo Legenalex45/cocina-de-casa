@@ -47,3 +47,12 @@ Todo en español de España, claro y cercano, pensado para leerse en el móvil. 
 ## Recetas
 
 La fuente es `datos/recetas.json` (31 platos de casa, dic 2026). Se cargan en Supabase descargando el JSON con `pg_net` desde raw.githubusercontent.com. Los platos que la familia hace fritos o rebozados se mantienen, con la versión de Alejandro (plancha o air fryer) en `variantes`.
+
+## Base de datos (buenas prácticas, revisado 3 dic 2026)
+
+- Antes de tocar el esquema, carga la skill `supabase-postgres-best-practices`.
+- `anon` no tiene permisos en `public` (ni tablas ni funciones): todo pasa por usuarios con sesión y RLS. Las tablas nuevas no heredan permisos para `anon`.
+- Una sola política por tabla y acción; funciones de RLS envueltas en `(select …)`.
+- Reglas `check` en `personas`, `despensa`, `basicos`, `salud` y `alimentos`: valores imposibles no entran.
+- `compras.items` se guarda con control de versión (`actualizado`): si dos personas marcan a la vez, la app junta los cambios en vez de pisarlos.
+- Tarea `pg_cron` `limpiar-reloj-crudo`: borra cada noche los envíos en bruto del reloj de más de 30 días.
