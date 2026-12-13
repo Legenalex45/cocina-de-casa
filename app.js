@@ -794,6 +794,11 @@ function objetivoHecho(f, k) {
 const nObj = f => OBJ.filter(o => objetivoHecho(f, o[0]) === true).length;
 function racha(k) { let n = 0; for (let i = 0; i < 60; i++) { const v = objetivoHecho(ymd(addD(new Date(), -i)), k); if (v === true) n++; else if (i === 0 && v === null) continue; else break } return n }
 
+/* --- deporte: sesiones en casa y con la uni (salud.habitos.deporte_t y deporte_min) --- */
+const DEPORTES = ['Capoeira', 'Salsa', 'Pádel', 'Vóley', 'Movilidad', 'Otro'], MINUTOS = [15, 20, 30, 45, 60, 90], SESIONES_SEMANA = 3;
+const minDeporte = f => +(diaSalud(f).habitos || {}).deporte_min || 0;
+function sesionesSemana(f) { const l = mon(new Date(f + 'T12:00')); return [...Array(7)].filter((_, i) => minDeporte(ymd(addD(l, i))) >= 15).length }
+
 /* --- barriga --- */
 const SINT = ['Ardor', 'Hinchazón o gases', 'Dolor de tripa', 'Diarrea', 'Estreñimiento', 'Náuseas'], CUANDO = ['Al levantarme', 'Después de comer', 'Después de cenar', 'Por la noche'];
 // platos que más se repiten antes de los días con molestias
@@ -878,6 +883,11 @@ function vSalud() {
   <div class="sec"><span>Objetivos de ${S.sdia === 'ayer' ? 'ayer' : 'hoy'}</span><small>${nObj(f)} de ${OBJ.length}</small></div>
   <div class="lista objs">${OBJ.map(([k, t, tipo]) => { const v = objetivoHecho(f, k), ra = racha(k); return `<${tipo === 'manual' ? `button data-obj="${k}"` : 'div'} class="ob ${v === true ? 'si' : v === false ? 'no' : ''}"><span class="ic">${v === true ? '✓' : v === false ? '✕' : '·'}</span><span class="t">${t}<small>${tipo === 'auto' ? (v === null ? (f === ymd(new Date()) ? 'se cierra al acabar el día' : 'sin datos') : 'automático') : 'toca para marcar'}</small></span>${ra > 1 ? `<span class="racha">${ra} días</span>` : ''}</${tipo === 'manual' ? 'button' : 'div'}>` }).join('')}</div>
 
+  <div class="sec"><span>Deporte</span><small>${sesionesSemana(f)} de ${SESIONES_SEMANA} sesiones esta semana</small></div>
+  <div class="bloque"><p class="note">¿Qué has hecho ${S.sdia === 'ayer' ? 'ayer' : 'hoy'}?</p><div class="chips">${DEPORTES.map(x => `<button data-dtipo="${esc(x)}" aria-pressed="${(h.deporte_t || []).includes(x)}">${x}</button>`).join('')}</div>
+  <p class="note" style="margin-top:10px">¿Cuánto rato en total?</p><div class="chips">${MINUTOS.map(v => `<button data-dmin="${v}" aria-pressed="${+h.deporte_min === v}">${v} min</button>`).join('')}</div></div>
+  <p class="note">Cuenta como sesión a partir de 15 minutos. El partido de pádel o vóley también cuenta.</p>
+
   <div class="sec"><span>Barriga</span></div>
   <div class="barriga">${[[1, '😊', 'Bien'], [2, '😐', 'Regular'], [3, '😣', 'Mal']].map(([v, e, t]) => `<button data-barriga="${v}" aria-pressed="${barriga === v}"><span aria-hidden="true">${e}</span>${t}</button>`).join('')}</div>
   ${barriga >= 2 ? `<div class="bloque" style="margin-top:10px"><p class="note">¿Qué has notado?</p><div class="chips">${SINT.map(s => `<button data-bsin="${esc(s)}" aria-pressed="${(h.barriga_s || []).includes(s)}">${s}</button>`).join('')}</div>
@@ -894,7 +904,8 @@ function vSalud() {
   <div class="sec"><span>Últimas dos semanas</span></div>
   <div class="bloque"><div class="fila-g"><b>Pasos</b><span>media ${mPas[1] ? N(mPas[1], 0) : '–'} ${flecha(mPas[1], mPas[0])}</span></div>${barras(d14, x => s14[d14.indexOf(x)].pasos, mp, 'verde', { label: 'Pasos', meta: v => 'meta ' + N(v / 1000, 1) + 'k' })}
   <div class="fila-g" style="margin-top:14px"><b>Sueño</b><span>media ${mSue[1] ? N(mSue[1]) + ' h' : '–'} ${flecha(mSue[1], mSue[0])}</span></div>${barras(d14, x => s14[d14.indexOf(x)].sueno, +m.sueno || 7, 'cobalto', { label: 'Sueño', meta: v => 'meta ' + N(v) + ' h' })}
-  <div class="fila-g" style="margin-top:14px"><b>Calorías</b><span>media ${mK ? N(mK, 0) : '–'}</span></div>${barras(d14, x => k14[d14.indexOf(x)] > 300 ? k14[d14.indexOf(x)] : 0, ob.kcal, 'ocre', { label: 'Calorías', meta: v => 'objetivo ' + N(v, 0), ok: v => v <= ob.kcal * 1.08 })}</div>
+  <div class="fila-g" style="margin-top:14px"><b>Calorías</b><span>media ${mK ? N(mK, 0) : '–'}</span></div>${barras(d14, x => k14[d14.indexOf(x)] > 300 ? k14[d14.indexOf(x)] : 0, ob.kcal, 'ocre', { label: 'Calorías', meta: v => 'objetivo ' + N(v, 0), ok: v => v <= ob.kcal * 1.08 })}
+  <div class="fila-g" style="margin-top:14px"><b>Deporte</b><span>${d14.filter(x => minDeporte(ymd(x)) >= 15).length} sesiones en 14 días</span></div>${barras(d14, x => minDeporte(ymd(x)), 45, 'granada', { label: 'Minutos de deporte', meta: v => N(v, 0) + ' min', ok: v => v >= 15 })}</div>
 
   <div class="sec"><span>Medidas</span><button class="enlace" data-sacc="medidas">Apuntar</button></div>
   <div class="bloque cifras"><div><b>${ultCintura ? N(ultCintura.cintura) : '–'}</b><small>cm de cintura${ultCintura ? ' · ' + esc(fmtD(new Date(ultCintura.fecha))) : ''}</small></div><div><b>${ultFc ? N(ultFc.fc, 0) : '–'}</b><small>pulso en reposo${ultFc ? ' · ' + esc(fmtD(new Date(ultFc.fecha))) : ''}</small></div></div>
@@ -993,6 +1004,8 @@ $('#view').addEventListener('click', async e => {
   if (t.dataset && t.dataset.sdia) { S.sdia = t.dataset.sdia; render(); return }
   if (t.dataset && t.dataset.sacc) return hojaSalud(t.dataset.sacc);
   if (t.dataset && t.dataset.obj) { const f = diaSel(), k = t.dataset.obj, v = objetivoHecho(f, k); return guardarSalud(f, { habitos: { [k]: v === true ? false : v === false ? null : true } }) }
+  if (t.dataset && t.dataset.dtipo) { const f = diaSel(), v = t.dataset.dtipo, a = (diaSalud(f).habitos || {}).deporte_t || []; return guardarSalud(f, { habitos: { deporte_t: a.includes(v) ? a.filter(x => x !== v) : [...a, v] } }) }
+  if (t.dataset && t.dataset.dmin) { const f = diaSel(), v = +t.dataset.dmin; return guardarSalud(f, { habitos: { deporte_min: minDeporte(f) === v ? null : v } }) }
   if (t.dataset && t.dataset.barriga) { const v = +t.dataset.barriga, f = diaSel(); return guardarSalud(f, { habitos: { barriga: (diaSalud(f).habitos || {}).barriga === v ? null : v } }) }
   if (t.dataset && (t.dataset.bsin || t.dataset.bcu)) { const f = diaSel(), k = t.dataset.bsin ? 'barriga_s' : 'barriga_c', v = t.dataset.bsin || t.dataset.bcu, a = (diaSalud(f).habitos || {})[k] || []; return guardarSalud(f, { habitos: { [k]: a.includes(v) ? a.filter(x => x !== v) : [...a, v] } }) }
   if (t.dataset && t.dataset.crac) { const [m, v] = t.dataset.crac.split('|'); return guardarSalud(diaSel(), { comidas: { [m]: +v } }) }

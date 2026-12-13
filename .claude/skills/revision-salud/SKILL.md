@@ -34,4 +34,6 @@ description: Revisa la semana de salud de Alejandro (pasos, sueño, pulso, peso,
 
 Guarda el ajuste de la semana (2–3 frases, en tono cercano) en `salud_semana`: `insert into salud_semana (semana, texto) values (<lunes de la semana que empieza>, '…') on conflict (semana) do update set texto = excluded.texto`. Sale arriba en la pestaña Salud de la app.
 
+Deporte: la app guarda en `salud.habitos.deporte_t` (lista: Capoeira, Salsa, Pádel, Vóley, Movilidad, Otro) y `salud.habitos.deporte_min` (minutos del día). Una sesión cuenta desde 15 min; la meta en época de exámenes es 3 sesiones por semana. Inclúyelo en las tres cifras si hay datos.
+
 Metas actuales: tabla `metas` (`datos` jsonb). La app también guarda en `salud.habitos.barriga` (1 bien, 2 regular, 3 mal) y en `notas` lo que le sentó mal: úsalo para ver si algún plato se repite los días malos.

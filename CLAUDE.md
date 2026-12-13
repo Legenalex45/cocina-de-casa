@@ -22,7 +22,7 @@ App web familiar (PWA) de la casa de Alejandro: menú semanal, recetas tradicion
 | `tiendas` | Producto → Lidl o Mercadona |
 | `productos` | Códigos de barras escaneados con su información de Open Food Facts y tamaño del paquete |
 | `pendientes` | Platos que la familia pide añadir; los completa Claude con la skill `nueva-receta` |
-| `salud` | Un registro por día de Alejandro: pasos, sueño, pulso (fuente reloj o manual), peso, cintura, hábitos |
+| `salud` | Un registro por día de Alejandro: pasos, sueño, pulso (fuente reloj o manual), peso, cintura, hábitos (incluye `deporte_t` y `deporte_min`) |
 | `miembros` | Correos autorizados |
 
 ## Reglas de la casa (no se negocian)
