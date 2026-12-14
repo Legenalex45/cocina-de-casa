@@ -178,7 +178,7 @@ select { width: 100%; min-height: 48px; padding: 10px 12px; border-radius: 12px;
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px }
 label { display: block; font-size: 14px; font-weight: 600; color: var(--suave) }
 label input, label textarea { margin-top: 4px }
-input[type=text], input[type=number], input[type=search], textarea {
+input[type=text], input[type=number], input[type=search], input[type=time], textarea {
   width: 100%; min-height: 48px; padding: 10px 12px; border-radius: 12px;
   border: 1.5px solid var(--linea); background: var(--leche); font-size: 17px; color: var(--tinta)
 }
@@ -391,3 +391,35 @@ details.bloque summary { cursor: pointer }
 .chips button[aria-pressed=true] { background: var(--cobalto-fondo); border-color: var(--cobalto); color: var(--cobalto) }
 .pistas { margin-top: 10px; border-left: 5px solid var(--ocre) }
 .pistas p { margin-top: 6px }
+
+/* ---------- deporte: sesiones guiadas y movimientos ---------- */
+.ses-hecha { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--verde-fondo) }
+.ses-hecha b { display: block; font-size: 15px }
+.ses-hecha span, .ses-hecha small { display: block; font-size: 13.5px; color: var(--suave) }
+.cocina.entreno { display: block; overflow-y: auto; -webkit-overflow-scrolling: touch }
+.cocina.entreno .top { position: sticky; top: calc(-14px - env(safe-area-inset-top)); background: var(--leche); padding-top: 4px; z-index: 1 }
+.ebs { display: grid; gap: 10px; margin-top: 10px }
+.eb { background: var(--plato); border-radius: var(--r); box-shadow: var(--sombra); overflow: hidden }
+.ebh { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 10px 14px; border: 0; background: none; text-align: left; color: var(--tinta) }
+.ebn { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--linea); font-weight: 800; flex: none }
+.eb.ok .ebn { background: var(--verde); color: var(--sobre-color) }
+.eb.abierto .ebn { background: var(--cobalto); color: var(--sobre-color) }
+.ebt { flex: 1; font-weight: 700 }
+.ebm { color: var(--suave); font-size: 14px; white-space: nowrap }
+.ebc { padding: 0 16px 16px }
+.ebc h4 { margin: 14px 0 4px; font-size: 14px; color: var(--verde); text-transform: uppercase; letter-spacing: .04em }
+.ebc ol { margin: 0; padding-left: 22px }
+.ebc li { margin: 4px 0 }
+.crono { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 0 4px }
+.crono b { font-size: 44px; font-variant-numeric: tabular-nums; font-weight: 700; min-width: 4ch; margin-right: auto }
+.ojo-p { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--granada-fondo); font-size: 15px }
+.vids { display: grid; gap: 6px }
+.vid { display: block; padding: 10px 12px; border-radius: 12px; background: var(--cobalto-fondo); color: var(--cobalto); font-weight: 600; text-decoration: none; font-size: 15px }
+.em { padding: 10px 0; border-top: 1px solid var(--linea) }
+.emn { font-weight: 700; margin-bottom: 6px }
+.niv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px }
+.niv button { min-height: 52px; border-radius: 12px; border: 1.5px solid var(--linea); background: var(--leche); font-weight: 600; font-size: 13.5px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2; color: var(--tinta) }
+.niv button span { font-size: 20px }
+.niv button[aria-pressed=true] { background: var(--cobalto-fondo); border-color: var(--cobalto); color: var(--cobalto) }
+.em input { width: 100%; margin-top: 8px }
+.hist { font-size: 14px; margin-top: 4px }
