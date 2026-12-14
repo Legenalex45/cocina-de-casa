@@ -799,6 +799,128 @@ const DEPORTES = ['Capoeira', 'Salsa', 'Pádel', 'Vóley', 'Movilidad', 'Otro'],
 const minDeporte = f => +(diaSalud(f).habitos || {}).deporte_min || 0;
 function sesionesSemana(f) { const l = mon(new Date(f + 'T12:00')); return [...Array(7)].filter((_, i) => minDeporte(ymd(addD(l, i))) >= 15).length }
 
+/* --- sesiones guiadas (datos en deporte.js) ---
+   Se guarda en salud.habitos: sesiones [{id, n, ini, fin, min, rpe, nota, hechos, de}] y mov {id: {v, nota}}.
+   v: 1 me cuesta, 2 regular, 3 me sale. La sesión a medias vive en localStorage («entreno»). */
+const MOVI = Object.fromEntries(MOVS.map(m => [m.id, m]));
+const NIVEL = [[1, '😣', 'Me cuesta'], [2, '😐', 'Regular'], [3, '😊', 'Me sale']];
+const hm = d => new Date(d).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+const mmss = s => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.max(0, s) % 60).padStart(2, '0')}`;
+function historialMov() {
+  const r = {};
+  for (const d of [...S.salud].sort((a, b) => a.fecha < b.fecha ? 1 : -1)) for (const [id, x] of Object.entries((d.habitos || {}).mov || {})) if (x && x.v) (r[id] ||= []).push({ fecha: d.fecha, ...x });
+  return r;
+}
+const leerEntreno = () => { try { return JSON.parse(localStorage.getItem('entreno')) } catch (_) { return null } };
+const guardarEntrenoLocal = E => localStorage.setItem('entreno', JSON.stringify(E));
+function elegirSesion() {
+  const E = leerEntreno(), ses = E && SESIONES.find(x => x.id === E.id);
+  openS(`<h2>Sesión guiada</h2><p class="sub" style="margin-top:6px">Elige qué vas a hacer. Cada bloque trae su tiempo, cómo se hace, qué músculos trabajas y su vídeo.</p>
+  ${ses ? `<button class="fila-r" data-ses="${esc(ses.id)}" data-seguir="1"><span><span class="n">Seguir: ${esc(ses.n)}</span><br><span class="note">Empezada${E.ini ? ' a las ' + hm(E.ini) : ''}</span></span><span class="q">Seguir</span></button>` : ''}
+  <div class="lista">${SESIONES.map(x => `<button class="fila-r" data-ses="${esc(x.id)}"><span><span class="n">${esc(x.n)}</span><br><span class="tag">${esc(x.tipo)}</span></span><span class="q">${x.bloques.reduce((a, b) => a + b.min, 0)} min</span></button>`).join('')}</div>`);
+  $('#panel').onclick = e => { const b = e.target.closest('[data-ses]'); if (!b) return; closeS(); entrenar(b.dataset.ses, !!b.dataset.seguir) };
+}
+let reloj = null;
+async function entrenar(id, seguir) {
+  const ses = SESIONES.find(x => x.id === id); if (!ses) return;
+  let E = seguir && leerEntreno()?.id === id ? leerEntreno() : { id, ini: null, b: 0, hechos: [], mov: {}, fin: null, resta: ses.bloques[0].min * 60 };
+  guardarEntrenoLocal(E);
+  const box = $('#cocina'); box.classList.add('entreno');
+  try { if ('wakeLock' in navigator) lock = await navigator.wakeLock.request('screen') } catch (_) { lock = null }
+  const pitido = () => { try { navigator.vibrate?.([300, 150, 300]); const a = new AudioContext(), o = a.createOscillator(); o.frequency.value = 880; o.connect(a.destination); o.start(); o.stop(a.currentTime + .4) } catch (_) { } };
+  const tic = () => {
+    if (!E.fin) return; const s = Math.round((E.fin - Date.now()) / 1000), el = $('#crono');
+    if (el) el.textContent = mmss(s);
+    if (s <= 0) { E.fin = null; E.resta = 0; guardarEntrenoLocal(E); pitido(); toast('Se acabó el tiempo del bloque'); draw() }
+  };
+  const parar = () => { clearInterval(reloj); reloj = null };
+  const arrancar = () => { if (!E.ini) E.ini = Date.now(); E.fin = Date.now() + (E.resta || ses.bloques[E.b].min * 60) * 1000; guardarEntrenoLocal(E); parar(); reloj = setInterval(tic, 1000); draw() };
+  const pausar = () => { if (E.fin) E.resta = Math.max(0, Math.round((E.fin - Date.now()) / 1000)); E.fin = null; guardarEntrenoLocal(E); parar(); draw() };
+  const irA = i => { parar(); E.b = i; E.fin = null; E.resta = ses.bloques[i].min * 60; guardarEntrenoLocal(E); draw(); box.querySelector('.eb.abierto')?.scrollIntoView({ block: 'start' }) };
+  const filaMov = mid => { const m = MOVI[mid], x = E.mov[mid] || {}; if (!m) return ''; return `<div class="em"><div class="emn">${m.v ? `<a href="${esc(m.v)}" target="_blank" rel="noopener">${esc(m.n)}</a>` : esc(m.n)}</div><div class="niv">${NIVEL.map(([v, e, t]) => `<button data-mv="${esc(mid)}|${v}" aria-pressed="${x.v === v}"><span aria-hidden="true">${e}</span>${t}</button>`).join('')}</div><input type="text" data-mn="${esc(mid)}" value="${esc(x.nota || '')}" placeholder="Nota (qué falla, qué sale mejor…)"></div>` };
+  const bloque = (b, i) => {
+    const ab = i === E.b, ok = E.hechos.includes(i);
+    return `<div class="eb${ab ? ' abierto' : ''}${ok ? ' ok' : ''}"><button class="ebh" data-ir="${i}"><span class="ebn">${ok ? '✓' : i + 1}</span><span class="ebt">${esc(b.t)}</span><span class="ebm">${b.min} min</span></button>
+    ${ab ? `<div class="ebc">
+      <div class="crono"><b id="crono">${mmss(E.fin ? Math.round((E.fin - Date.now()) / 1000) : E.resta ?? b.min * 60)}</b>${E.fin ? '<button class="btn" data-pausa="1">Pausar</button>' : `<button class="btn p" data-go="1">${E.resta < b.min * 60 && E.resta > 0 ? 'Seguir' : 'Empezar'}</button>`}<button class="btn s" data-reini="1">Reiniciar</button></div>
+      <h4>Cómo se hace</h4><ol>${b.como.map(c => `<li>${esc(c)}</li>`).join('')}</ol>
+      ${b.trabaja ? `<h4>Qué trabajas</h4><p>${esc(b.trabaja)}</p>` : ''}
+      ${b.notar ? `<h4>Qué debes notar</h4><p>${esc(b.notar)}</p>` : ''}
+      ${b.parar ? `<p class="ojo-p"><b>Para o cambia si:</b> ${esc(b.parar)}</p>` : ''}
+      ${(b.videos || []).length ? `<h4>Vídeos</h4><div class="vids">${b.videos.map(([t, u]) => `<a class="vid" href="${esc(u)}" target="_blank" rel="noopener">▶ ${esc(t)}</a>`).join('')}</div>` : ''}
+      ${(b.movs || []).length ? `<h4>¿Cómo te ha salido?</h4>${b.movs.map(filaMov).join('')}` : ''}
+      <button class="btn v ancho" data-hecho="${i}" style="margin-top:14px">${i < ses.bloques.length - 1 ? 'Bloque hecho, al siguiente' : 'Bloque hecho'}</button>
+    </div>` : ''}</div>`;
+  };
+  const draw = () => {
+    const tot = ses.bloques.reduce((a, b) => a + b.min, 0);
+    box.innerHTML = `<div class="top"><h3>${esc(ses.n)}</h3><button class="icon" id="salirc" style="width:48px;height:48px" aria-label="Salir (se guarda para seguir luego)">${ICON.cerrar}</button></div>
+    <div class="barra"><i style="width:${E.hechos.length / ses.bloques.length * 100}%"></i></div>
+    <p class="note" style="margin:8px 0 4px">${E.ini ? `Empezaste a las <b>${hm(E.ini)}</b> · ` : ''}${E.hechos.length} de ${ses.bloques.length} bloques · unos ${tot} min</p>
+    ${ses.aviso ? `<p class="ojo-p">${esc(ses.aviso)}</p>` : ''}
+    <div class="ebs">${ses.bloques.map(bloque).join('')}</div>
+    <button class="btn p ancho" id="terminar" style="margin-top:16px">Terminar sesión</button>`;
+    $('#salirc').onclick = salir; $('#terminar').onclick = terminar;
+  };
+  box.onclick = e => {
+    const t = e.target.closest('button'); if (!t) return; const d = t.dataset;
+    if (d.ir !== undefined) { const i = +d.ir; if (i !== E.b) irA(i); return }
+    if (d.go) return arrancar();
+    if (d.pausa) return pausar();
+    if (d.reini) { parar(); E.fin = null; E.resta = ses.bloques[E.b].min * 60; guardarEntrenoLocal(E); return draw() }
+    if (d.hecho !== undefined) { const i = +d.hecho; if (!E.hechos.includes(i)) E.hechos.push(i); if (!E.ini) E.ini = Date.now(); if (i < ses.bloques.length - 1) irA(i + 1); else { parar(); E.fin = null; guardarEntrenoLocal(E); terminar() } return }
+    if (d.mv) { const [mid, v] = d.mv.split('|'); const x = E.mov[mid] || {}; E.mov[mid] = { ...x, v: x.v === +v ? null : +v }; guardarEntrenoLocal(E); return draw() }
+  };
+  box.onchange = e => { const i = e.target.closest('[data-mn]'); if (!i) return; const mid = i.dataset.mn; E.mov[mid] = { ...(E.mov[mid] || {}), nota: i.value.trim() }; guardarEntrenoLocal(E) };
+  const cerrar = () => { parar(); box.hidden = true; box.innerHTML = ''; box.classList.remove('entreno'); box.onclick = box.onchange = null; try { lock && lock.release() } catch (_) { } lock = null; salirCocina = null };
+  const salir = () => { cerrar(); if (history.state?.cocina) { saltarPop++; history.back() } };
+  function terminar() {
+    parar(); const ini = E.ini ? new Date(E.ini) : new Date(Date.now() - ses.bloques.reduce((a, b) => a + b.min, 0) * 6e4);
+    box.innerHTML = `<div class="top"><h3>¿Qué tal ha ido?</h3><button class="icon" id="volverc" style="width:48px;height:48px" aria-label="Volver a la sesión">${ICON.cerrar}</button></div>
+    <form id="ffin" class="bloque" style="margin-top:14px"><p class="note">${esc(ses.n)} · ${E.hechos.length} de ${ses.bloques.length} bloques</p>
+    <div class="grid" style="margin-top:10px"><label>Empezaste<input type="time" id="fini" value="${hm(ini)}"></label><label>Terminaste<input type="time" id="ffn" value="${hm(new Date())}"></label></div>
+    <p class="note" style="margin-top:12px">¿Cómo de dura? (1 muy suave, 10 a tope)</p><div class="chips">${[...Array(10)].map((_, i) => `<button type="button" data-rpe="${i + 1}" aria-pressed="false">${i + 1}</button>`).join('')}</div>
+    <label style="display:block;margin-top:12px">Nota (cómo te has sentido, qué mejorar)<input type="text" id="fnt" placeholder="Opcional"></label>
+    <button class="btn v ancho" style="margin-top:16px">Guardar sesión</button></form>`;
+    let rpe = null;
+    box.onclick = e => { const b = e.target.closest('[data-rpe]'); if (b) { rpe = +b.dataset.rpe; box.querySelectorAll('[data-rpe]').forEach(x => x.setAttribute('aria-pressed', x === b)) } if (e.target.closest('#volverc')) { box.onclick = null; entrenar(id, true) } };
+    $('#ffin').onsubmit = async e => {
+      e.preventDefault();
+      const f = ymd(ini), [h1, m1] = $('#fini').value.split(':').map(Number), [h2, m2] = $('#ffn').value.split(':').map(Number);
+      let min = (h2 * 60 + m2) - (h1 * 60 + m1); if (min < 0) min += 1440; if (!(min > 0)) return toast('Revisa las horas');
+      const hab = diaSalud(f).habitos || {}, mov = { ...(hab.mov || {}) };
+      for (const [k, v] of Object.entries(E.mov)) if (v && (v.v || v.nota)) mov[k] = v;
+      const reg = { id: ses.id, n: ses.n, ini: $('#fini').value, fin: $('#ffn').value, min, rpe, nota: $('#fnt').value.trim() || null, hechos: E.hechos.length, de: ses.bloques.length };
+      localStorage.removeItem('entreno'); salir();
+      await guardarSalud(f, { habitos: { deporte_t: [...new Set([...(hab.deporte_t || []), ses.tipo])], deporte_min: (+hab.deporte_min || 0) + min, sesiones: [...(hab.sesiones || []), reg], mov } });
+      toast('Sesión guardada');
+    };
+  }
+  salirCocina = cerrar; history.pushState({ cocina: 1 }, '');
+  box.hidden = false; draw();
+  if (E.fin) reloj = setInterval(tic, 1000);
+}
+function verMovs(abierto) {
+  const H = historialMov(), f = diaSel();
+  const fila = m => { const u = (H[m.id] || [])[0], nv = u && NIVEL.find(x => x[0] === u.v); return `<button class="fila-r" data-mov="${esc(m.id)}"><span><span class="n">${esc(m.n)}</span>${u?.nota ? `<br><span class="note">${esc(u.nota)}</span>` : ''}</span><span class="q">${nv ? `${nv[1]} ${nv[2]}` : 'Sin probar'}</span></button>` };
+  const detalle = m => { const hs = H[m.id] || [], u = hs[0] || {}; return `<div class="bloque" style="margin-top:12px"><h3>${esc(m.n)}</h3><p style="margin-top:8px">${esc(m.tip)}</p>${m.v ? `<a class="vid" href="${esc(m.v)}" target="_blank" rel="noopener" style="margin-top:10px">▶ Ver vídeo</a>` : ''}
+    <p class="note" style="margin-top:12px">¿Cómo te sale ${f === ymd(new Date()) ? 'hoy' : 'ayer'}?</p><div class="niv">${NIVEL.map(([v, e, t]) => `<button data-mv="${v}" aria-pressed="${u.fecha === f && u.v === v}"><span aria-hidden="true">${e}</span>${t}</button>`).join('')}</div>
+    <input type="text" id="mvn" placeholder="Nota (qué falla, qué sale mejor…)" value="${esc(u.fecha === f ? u.nota || '' : '')}" style="margin-top:8px">
+    ${hs.length ? `<p class="note" style="margin-top:12px">Historial</p>${hs.slice(0, 6).map(x => `<p class="hist">${esc(fmtD(new Date(x.fecha + 'T12:00')))} · ${(NIVEL.find(n => n[0] === x.v) || [])[1] || ''} ${(NIVEL.find(n => n[0] === x.v) || [])[2] || ''}${x.nota ? ` · ${esc(x.nota)}` : ''}</p>`).join('')}` : ''}</div>` };
+  const m0 = abierto && MOVI[abierto];
+  const grupos = [...new Set(MOVS.map(m => m.g))];
+  const cuenta = v => MOVS.filter(m => (H[m.id] || [])[0]?.v === v).length;
+  openS(`<h2>Mis movimientos</h2><p class="sub" style="margin-top:6px">${cuenta(3)} te salen, ${cuenta(2)} regular y ${cuenta(1)} te cuestan. Toca uno para ver cómo se hace y apuntar cómo te sale.</p>
+  ${m0 ? detalle(m0) : ''}
+  ${grupos.map(g => `<div class="sec"><span>${esc(g)}</span></div><div class="lista">${MOVS.filter(m => m.g === g).map(fila).join('')}</div>`).join('')}`);
+  const guardarMov = async (cambio) => { const hab = diaSalud(f).habitos || {}, prev = (hab.mov || {})[abierto] || {}; await guardarSalud(f, { habitos: { mov: { ...(hab.mov || {}), [abierto]: { ...prev, ...cambio } } } }); verMovs(abierto) };
+  $('#panel').onclick = e => {
+    const r = e.target.closest('[data-mov]'); if (r) return verMovs(r.dataset.mov === abierto ? null : r.dataset.mov);
+    const b = e.target.closest('[data-mv]'); if (b && abierto) { const prev = ((diaSalud(f).habitos || {}).mov || {})[abierto] || {}, v = +b.dataset.mv; return guardarMov({ v: prev.v === v ? null : v }) }
+  };
+  $('#panel').onchange = e => { if (e.target.id === 'mvn' && abierto) guardarMov({ nota: e.target.value.trim() || null }) };
+}
+
 /* --- barriga --- */
 const SINT = ['Ardor', 'Hinchazón o gases', 'Dolor de tripa', 'Diarrea', 'Estreñimiento', 'Náuseas'], CUANDO = ['Al levantarme', 'Después de comer', 'Después de cenar', 'Por la noche'];
 // platos que más se repiten antes de los días con molestias
@@ -886,7 +1008,9 @@ function vSalud() {
   <div class="sec"><span>Deporte</span><small>${sesionesSemana(f)} de ${SESIONES_SEMANA} sesiones esta semana</small></div>
   <div class="bloque"><p class="note">¿Qué has hecho ${S.sdia === 'ayer' ? 'ayer' : 'hoy'}?</p><div class="chips">${DEPORTES.map(x => `<button data-dtipo="${esc(x)}" aria-pressed="${(h.deporte_t || []).includes(x)}">${x}</button>`).join('')}</div>
   <p class="note" style="margin-top:10px">¿Cuánto rato en total?</p><div class="chips">${MINUTOS.map(v => `<button data-dmin="${v}" aria-pressed="${+h.deporte_min === v}">${v} min</button>`).join('')}</div></div>
-  <p class="note">Cuenta como sesión a partir de 15 minutos. El partido de pádel o vóley también cuenta.</p>
+  ${(h.sesiones || []).map(x => `<div class="ses-hecha"><b>${esc(x.n)}</b><span>${esc(x.ini)}–${esc(x.fin)} · ${N(x.min, 0)} min${x.rpe ? ' · dureza ' + x.rpe : ''}</span>${x.nota ? `<small>${esc(x.nota)}</small>` : ''}</div>`).join('')}
+  <div class="acts" style="margin-top:12px"><button class="btn p" data-ent="1">Empezar sesión guiada</button><button class="btn" data-movs="1">Mis movimientos</button></div>
+  <p class="note">Cuenta como sesión a partir de 15 minutos. El partido de pádel o vóley también cuenta.${+h.deporte_min && !MINUTOS.includes(+h.deporte_min) ? ` Llevas ${N(+h.deporte_min, 0)} min.` : ''}</p>
 
   <div class="sec"><span>Barriga</span></div>
   <div class="barriga">${[[1, '😊', 'Bien'], [2, '😐', 'Regular'], [3, '😣', 'Mal']].map(([v, e, t]) => `<button data-barriga="${v}" aria-pressed="${barriga === v}"><span aria-hidden="true">${e}</span>${t}</button>`).join('')}</div>
@@ -1004,6 +1128,8 @@ $('#view').addEventListener('click', async e => {
   if (t.dataset && t.dataset.sdia) { S.sdia = t.dataset.sdia; render(); return }
   if (t.dataset && t.dataset.sacc) return hojaSalud(t.dataset.sacc);
   if (t.dataset && t.dataset.obj) { const f = diaSel(), k = t.dataset.obj, v = objetivoHecho(f, k); return guardarSalud(f, { habitos: { [k]: v === true ? false : v === false ? null : true } }) }
+  if (t.dataset && t.dataset.ent) return elegirSesion();
+  if (t.dataset && t.dataset.movs) return verMovs();
   if (t.dataset && t.dataset.dtipo) { const f = diaSel(), v = t.dataset.dtipo, a = (diaSalud(f).habitos || {}).deporte_t || []; return guardarSalud(f, { habitos: { deporte_t: a.includes(v) ? a.filter(x => x !== v) : [...a, v] } }) }
   if (t.dataset && t.dataset.dmin) { const f = diaSel(), v = +t.dataset.dmin; return guardarSalud(f, { habitos: { deporte_min: minDeporte(f) === v ? null : v } }) }
   if (t.dataset && t.dataset.barriga) { const v = +t.dataset.barriga, f = diaSel(); return guardarSalud(f, { habitos: { barriga: (diaSalud(f).habitos || {}).barriga === v ? null : v } }) }

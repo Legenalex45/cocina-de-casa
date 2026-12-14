@@ -4,7 +4,7 @@ App web familiar (PWA) de la casa de Alejandro: menú semanal, recetas tradicion
 
 ## Piezas
 
-- **Web**: archivos estáticos en la raíz (`index.html`, `app.js`, `estilo.css`, `config.js`, `sw.js`, `manifest.webmanifest`). Se publica con GitHub Pages desde `main` en https://legenalex45.github.io/cocina-de-casa/
+- **Web**: archivos estáticos en la raíz (`index.html`, `app.js`, `deporte.js`, `estilo.css`, `config.js`, `sw.js`, `manifest.webmanifest`). `deporte.js` guarda las sesiones guiadas y los movimientos: para añadir una sesión basta con editarlo. Se publica con GitHub Pages desde `main` en https://legenalex45.github.io/cocina-de-casa/
 - **Base de datos**: Supabase, proyecto `cocina-de-casa` (id `ldxgvicfvpklxdhfpoue`, región eu-west-3). Se gestiona con el conector oficial de Supabase (`execute_sql`, `apply_migration`).
 - **Acceso**: inicio de sesión por correo (enlace o código). Solo entran los correos de la tabla `miembros`. `rol = 'admin'` es Alejandro.
 - **Seguridad**: RLS en todas las tablas. Las funciones `privado.es_miembro()` y `privado.es_admin()` deciden el acceso. La tabla `salud` solo la ve el admin. Tras cada cambio de esquema, revisa `get_advisors` (security).
@@ -22,7 +22,7 @@ App web familiar (PWA) de la casa de Alejandro: menú semanal, recetas tradicion
 | `tiendas` | Producto → Lidl o Mercadona |
 | `productos` | Códigos de barras escaneados con su información de Open Food Facts y tamaño del paquete |
 | `pendientes` | Platos que la familia pide añadir; los completa Claude con la skill `nueva-receta` |
-| `salud` | Un registro por día de Alejandro: pasos, sueño, pulso (fuente reloj o manual), peso, cintura, hábitos (incluye `deporte_t` y `deporte_min`) |
+| `salud` | Un registro por día de Alejandro: pasos, sueño, pulso (fuente reloj o manual), peso, cintura, hábitos (incluye `deporte_t`, `deporte_min`, `sesiones` y `mov`, ver `deporte.js`) |
 | `miembros` | Correos autorizados |
 
 ## Reglas de la casa (no se negocian)
